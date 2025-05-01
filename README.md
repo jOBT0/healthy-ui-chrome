@@ -1,6 +1,30 @@
 # Healthu UI Chrome
 
+## How to Install
 
+## Architecture
+
+### Overview
+
+### Frontend
+
+### Research Objects
+
+### Backend
+
+## Project To Work On
+
+### Current Bug Fixes
+
+### Porting Old Code into New Interface
+
+### Next steps
+
+#### Designing the new GUI and research object API signatures
+
+#### Etc.
+
+*** END ***
 
 ## Getting started
 
