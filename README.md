@@ -1,32 +1,60 @@
 # Healthu UI Chrome
 
+A chrome extension that explores ways of modifying a user's YouTube experience encouraging a healthy social media experience. The goal is to create a free open source project for the public that is maintained and expanded upon by the community.
+
+The development team is divided into two groups:
+- The Software Engineering group
+- The Research Objects group
+
+The Software Engineering group is in charge of the application's main user interface and the backend databases. This group creates the views where data from the research objects will be displayed. This groups also provides all the API signatures for the research group developers to use.
+
+The Research Object group are the research developers who are responsible for a single feature. They never interact with the GIU but instead use the APIs provided to them. These developers are the experts of the feature they are researching and building.
+
 ## How to Install
+
+TBD
 
 ## Architecture
 
+TBD
+
 ### Overview
+
+The project is composed of three root modules: (a) the frontend GUI user facing interface, (b) the middleware providing the functionality of the extension, and (c) the backend, both server and local storage, that provides the control and content data.
 
 ### Frontend
 
+TBD
+
 ### Research Objects
+
+TBD
 
 ### Backend
 
-## Project To Work On
+TBD
+
+## Projects To Work On
+
+This section defines the most immediate work and is divided into: (a) bug fixes, (b) integration, and (c) new features.
 
 ### Current Bug Fixes
 
+TBD
+
 ### Porting Old Code into New Interface
 
-### Next steps
+TBD
 
-#### Designing the new GUI and research object API signatures
+### Next steps (new features)
 
-#### Etc.
+- Designing the new GUI and defining the research object API signatures
 
-*** END ***
+- TBD
 
-## Getting started
+<div align="center">*** END ***</div>
+
+## Getting started with GitLab
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
