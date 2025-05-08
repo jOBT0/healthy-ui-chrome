@@ -1,4 +1,4 @@
-# Healthu UI Chrome
+# Healthy UI Chrome
 
 A chrome extension that explores ways of modifying a user's YouTube experience encouraging a healthy social media experience. The goal is to create a free open source project for the public that is maintained and expanded upon by the community.
 
@@ -20,6 +20,23 @@ The project is composed of three root modules: (a) the frontend GUI user facing 
 
 https://gitlab.cs.mcgill.ca/jvybihal/healthu-ui-chrome/-/wikis/Technical/Getting-Started
 
+## CI/CD and git flow 
+
+We follow a simplified [git flow](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow) 
+we have two protected branches 
+*main*  
+*staging*
+and additionally *develop*
+
+please do not commit directly to main or staging. 
+Instead create a feature branch such as 
+feature/my-feature 
+
+when your branch is ready for merging you can commit create a merge commit into develop 
+then a PR should be opened to merge develop into staging.  
+
+
+
 ## Architecture
 
 https://gitlab.cs.mcgill.ca/jvybihal/healthu-ui-chrome/-/wikis/Technical/High-Level-Architecture
@@ -28,15 +45,17 @@ https://gitlab.cs.mcgill.ca/jvybihal/healthu-ui-chrome/-/wikis/Technical/High-Le
 ### Frontend
 
 An overview of the frontend can be found above in the [architecture overview wiki page](https://gitlab.cs.mcgill.ca/jvybihal/healthu-ui-chrome/-/wikis/Technical/High-Level-Architecture)
-Detailed description @todo
+However detailed documentation is still @todo
+
+### Backend
+An overview of the frontend can be found above in the [architecture overview wiki page](https://gitlab.cs.mcgill.ca/jvybihal/healthu-ui-chrome/-/wikis/Technical/High-Level-Architecture)
+However detailed documentation is still @todo
 
 ### Research Objects
 
 TBD
 
-### Backend
 
-TBD
 
 ## Projects To Work On
 
