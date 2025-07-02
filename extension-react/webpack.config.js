@@ -76,5 +76,14 @@ export default {
   },
   resolve: {
     extensions: ['.tsx', '.ts', '.js', '.jsx', '.png', '.jpg']
+  },
+  performance: {
+    hints: false,
+    maxEntrypointSize: 512000,
+    maxAssetSize: 512000
+  },
+  stats: {
+    children: true, // This will display detailed information about child compilations
   }
+
 };
