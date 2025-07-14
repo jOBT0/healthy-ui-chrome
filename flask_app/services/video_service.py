@@ -9,6 +9,7 @@ import yt_transcript
 fake = Factory.create()
 
 from go_interface import youtube_cc
+from healthy_ui_backend import fetch_details
 
 youtube_ids = [
     b'74kHGCBHvDc',
