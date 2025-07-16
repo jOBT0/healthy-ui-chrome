@@ -6,6 +6,7 @@ import { fetchArticles } from './api/api-calls'
 
 import Logo from './components/Logo'
 import TypographyTheme from './components/TypographyTheme'
+import TreeButton from './components/TreeButton'
 
 import Grid from '@mui/material/Unstable_Grid2'
 import Divider from '@mui/material/Divider'
@@ -15,6 +16,10 @@ import FormGroup from '@mui/material/FormGroup'
 import Switch from '@mui/material/Switch'
 import Articles from './components/Articles'
 import { Link as RLink} from "react-router-dom";
+import IconButton from '@mui/material/IconButton';
+import WbCloudy from '@mui/icons-material/WbCloudy';
+import Container from '@mui/material/Container';
+
 
 //import Page1 from "./Page1";
 
@@ -79,37 +84,9 @@ const Main = () => {
 
 
   return (
-    <TypographyTheme>
-      <Grid container spacing={2}>
-        <Grid container xs={12} justifyContent="center">
-          <Logo />
-        </Grid>
-        <Grid xs={12}>
-          <Divider sx={{ backgroundColor: 'black', boxShadow: "0px 0px 10px gray" }} aria-hidden='true' />
-        </Grid>
-        <Grid container xs={12} justifyContent="center" style={{ minHeight: '208px' }}>
-          {isAntiSiloingQueryOption && <Articles fetchState={dataFetchState} articles={antiSiloingArticles} />}
-          {!isAntiSiloingQueryOption && <Articles fetchState={dataFetchState} articles={factCheckedArticles} />};
-        </Grid>
-        <Grid xs={12}>
-          <Divider sx={{ backgroundColor: 'black', boxShadow: "0px 0px 10px gray" }} aria-hidden='true' />
-        </Grid>
-        <Grid container justifyContent='center' alignItems='center' xs={7}>
-        <RLink to="./Page1">Page 1</RLink>
-        </Grid>
-        <Grid xs={5}>
-          <FormGroup>
-            <FormControlLabel
-              labelPlacement="top"
-              control={
-                <Switch
-                  onChange={changeQueryOption} />}
-              disabled={dataFetchState === DataFetchState.LOADING ? true : false}
-              label={isAntiSiloingQueryOption ? 'Anti-Siloing' : 'Fact-Check'} />
-          </FormGroup>
-        </Grid>
-      </Grid>
-    </TypographyTheme >
+    <RLink to="./Page1">
+          <TreeButton />
+    </RLink> 
   )
 }
 
