@@ -1,62 +1,48 @@
-import os
-from flask import Flask, request, jsonify
+from flask import Flask, jsonify, request
 
 app = Flask(__name__)
-MOCK_MODE = os.getenv("MOCK_MODE") == "1"
 
-# ---- Mock payloads ----
-MOCK_YT = {
-    "videos": [
-        {"id": "dQw4w9WgXcQ", "title": "Sample Video", "statistics": {"viewCount": "12345"}}
-    ]
-}
-MOCK_NEWS = {
-    "climate": [{"title": "Climate headline 1"}, {"title": "Climate headline 2"}],
-    "health": [{"title": "Health headline 1"}],
-}
-MOCK_FACT = {
-    "global warming": [{"text": "Sample fact-check claim", "publisher": "Example.org"}]
-}
+@app.get("/")
+def index():
+    return jsonify({
+        "ok": True,
+        "service": "Healthy UI Backend",
+        "endpoints": [
+            "/healthz",
+            "/api/youtube?ids=<ids>",
+            "/api/news?queries=climate,health",
+            "/api/factcheck?queries=global%20warming",
+        ],
+    })
 
-# Real handlers (import only when not mocking)
-if not MOCK_MODE:
-    from healthy_ui_backend.youtube import fetch_details, fetch_relevant_transcript
-    from healthy_ui_backend.news import fetch_headlines
-    from healthy_ui_backend.factcheck import fetch_claims
+@app.get("/healthz")
+def healthz():
+    return "ok", 200
 
 @app.get("/api/youtube")
 def api_youtube():
-    ids = request.args.get("ids", "").split(",") if request.args.get("ids") else []
-    if MOCK_MODE:
-        # Optional: tailor by ids if provided
-        return jsonify(MOCK_YT)
-    return jsonify(fetch_details(ids))
-
-@app.get("/api/youtube/transcript")
-def api_yt_transcript():
-    ids = request.args.get("ids", "").split(",") if request.args.get("ids") else []
-    if MOCK_MODE:
-        return jsonify({"dQw4w9WgXcQ": [{"text": "Hello from mock transcript"}]})
-    return jsonify(fetch_relevant_transcript(ids))
+    # ignore ids, return canned data
+    return jsonify({"videos": [
+        {"id": "dQw4w9WgXcQ", "title": "Sample Video", "statistics": {"viewCount": "12345"}}
+    ]})
 
 @app.get("/api/news")
 def api_news():
-    queries = request.args.get("queries", "").split(",") if request.args.get("queries") else []
-    if MOCK_MODE:
-        # filter to only requested keys if present
-        if queries:
-            return jsonify({q: MOCK_NEWS.get(q, []) for q in queries})
-        return jsonify(MOCK_NEWS)
-    return jsonify(fetch_headlines(queries))
+    queries = request.args.get("queries", "")
+    qs = [q for q in queries.split(",") if q] if queries else []
+    base = {
+        "climate": [{"title": "Climate headline 1"}, {"title": "Climate headline 2"}],
+        "health": [{"title": "Health headline 1"}],
+    }
+    return jsonify({q: base.get(q, []) for q in qs} if qs else base)
 
 @app.get("/api/factcheck")
 def api_factcheck():
-    queries = request.args.get("queries", "").split(",") if request.args.get("queries") else []
-    if MOCK_MODE:
-        if queries:
-            return jsonify({q: MOCK_FACT.get(q, []) for q in queries})
-        return jsonify(MOCK_FACT)
-    return jsonify(fetch_claims(queries))
+    queries = request.args.get("queries", "")
+    qs = [q for q in queries.split(",") if q] if queries else []
+    base = {"global warming": [{"text": "Sample fact-check claim", "publisher": "Example.org"}]}
+    return jsonify({q: base.get(q, []) for q in qs} if qs else base)
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # IMPORTANT: keep this process running in this terminal
+    app.run(debug=True)  # http://127.0.0.1:5000
