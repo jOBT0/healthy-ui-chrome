@@ -1,14 +1,14 @@
 from pprint import pprint
 from typing import TypedDict
 from faker import Factory
-import keyword_ex
+import GoChromeExtension.keyword_ex as keyword_ex
 
-import go_interface
+import GoChromeExtension.go_interface as go_interface
 import yt_transcript
 
 fake = Factory.create()
 
-from go_interface import youtube_cc
+from GoChromeExtension.go_interface import youtube_cc
 from healthy_ui_backend import fetch_details
 
 youtube_ids = [
