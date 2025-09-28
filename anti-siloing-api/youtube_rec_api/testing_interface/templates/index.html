@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Bias Analysis & Recommendations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #111111;
+            border-radius: 0;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+            border: 2px solid #333333;
+        }
+
+        .header {
+            background: #1a1a1a;
+            color: white;
+            padding: 40px;
+            text-align: center;
+            border-bottom: 2px solid #333333;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.8;
+            font-weight: 300;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .input-section {
+            background: #1a1a1a;
+            padding: 35px;
+            border-radius: 0;
+            margin-bottom: 30px;
+            border: 2px solid #333333;
+            transition: all 0.3s ease;
+        }
+
+        .input-section:hover {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 18px 20px;
+            border: 2px solid #333333;
+            border-radius: 0;
+            font-size: 16px;
+            background: #0a0a0a;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-group input:hover {
+            border-color: #555555;
+        }
+
+        .input-group input::placeholder {
+            color: #666666;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 0;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #cccccc;
+        }
+
+        .spinner {
+            border: 4px solid #333333;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .bias-analysis {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 0;
+            margin-bottom: 30px;
+            border: 2px solid #333333;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .bias-analysis:hover {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .bias-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .bias-badge {
+            padding: 10px 20px;
+            border-radius: 0;
+            color: white;
+            font-weight: 700;
+            margin-right: 20px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .bias-badge:hover {
+            transform: scale(1.05);
+        }
+
+        .bias-left { background: #e74c3c; }
+        .bias-right { background: #3498db; }
+        .bias-center { background: #27ae60; }
+        .bias-unknown { background: #95a5a6; }
+
+        .video-info {
+            background: #0a0a0a;
+            padding: 25px;
+            border-radius: 0;
+            margin-bottom: 20px;
+            border: 2px solid #333333;
+            transition: all 0.3s ease;
+        }
+
+        .video-info:hover {
+            border-color: #555555;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .video-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #ffffff;
+            transition: color 0.3s ease;
+        }
+
+        .video-info:hover .video-title {
+            color: #667eea;
+        }
+
+        .video-channel {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .video-description {
+            color: #cccccc;
+            line-height: 1.7;
+        }
+
+        .show-more-btn {
+            background: #333333;
+            color: #ffffff;
+            border: 2px solid #555555;
+            padding: 10px 20px;
+            border-radius: 0;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .show-more-btn:hover {
+            background: #555555;
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .advanced-analytics {
+            background: #0a0a0a;
+            padding: 20px;
+            border-radius: 0;
+            margin-top: 15px;
+            border: 2px solid #333333;
+            display: none;
+        }
+
+        .advanced-analytics.show {
+            display: block;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .analytics-item {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 0;
+            border: 1px solid #333333;
+        }
+
+        .analytics-label {
+            font-size: 12px;
+            color: #666666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .analytics-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .keywords-section {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 0;
+            margin-bottom: 30px;
+            border: 2px solid #333333;
+            transition: all 0.3s ease;
+        }
+
+        .keywords-section:hover {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .keywords-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        .keyword-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .keyword-tag {
+            background: #667eea;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 0;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .keyword-tag:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .recommendations-section {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 0;
+            border: 2px solid #333333;
+            transition: all 0.3s ease;
+        }
+
+        .recommendations-section:hover {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .recommendations-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #ffffff;
+        }
+
+        .recommendation-card {
+            background: #0a0a0a;
+            padding: 25px;
+            border-radius: 0;
+            margin-bottom: 30px;
+            border: 2px solid #333333;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .recommendation-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #667eea;
+        }
+
+        .recommendation-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            background: #0f0f0f;
+        }
+
+        .recommendation-card:hover::before {
+            background: #5a6fd8;
+        }
+
+        .rec-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #ffffff;
+            font-size: 1.1em;
+            transition: color 0.3s ease;
+        }
+
+        .recommendation-card:hover .rec-title {
+            color: #667eea;
+        }
+
+        .rec-channel {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .video-embed {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            margin-bottom: 15px;
+            border: 2px solid #333333;
+            transition: all 0.3s ease;
+        }
+
+        .video-embed:hover {
+            border-color: #667eea;
+        }
+
+        .video-embed iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .rec-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border: 2px solid transparent;
+        }
+
+        .rec-link:hover {
+            color: #5a6fd8;
+            transform: translateX(5px);
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .rec-link::after {
+            content: '→';
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .rec-link:hover::after {
+            transform: translateX(5px);
+        }
+
+        .error {
+            background: #2d1b1b;
+            color: #ff6b6b;
+            padding: 25px;
+            border-radius: 0;
+            border: 2px solid #ff6b6b;
+            margin-bottom: 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .error:hover {
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.2);
+        }
+
+        .confidence-text {
+            color: #cccccc;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+
+            .bias-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 0;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5a6fd8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>YouTube Bias Analysis</h1>
+            <p>Testing interface for the antisiloing API</p>
+            <p>contact ray.bao@mail.mcgill.ca for questions or bugs</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <form id="analyzeForm">
+                    <div class="input-group">
+                        <input type="url" id="youtubeUrl" name="url" placeholder="Enter YouTube URL here..." required>
+                        <button type="submit" class="btn" id="analyzeBtn">Analyze Video</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing video and finding recommendations...</p>
+                <p><small>This may take a few moments</small></p>
+            </div>
+
+            <div class="results" id="results">
+                <div class="bias-analysis" id="biasAnalysis"></div>
+                <div class="keywords-section" id="keywordsSection"></div>
+                <div class="recommendations-section" id="recommendationsSection"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('analyzeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const url = document.getElementById('youtubeUrl').value;
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            
+            // Show loading, hide results
+            loading.style.display = 'block';
+            results.style.display = 'none';
+            analyzeBtn.disabled = true;
+            analyzeBtn.textContent = 'Analyzing...';
+            
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `url=${encodeURIComponent(url)}`
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    showResults(data);
+                }
+                
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = 'Analyze Video';
+            }
+        });
+
+        function showError(message) {
+            const results = document.getElementById('results');
+            results.innerHTML = `<div class="error">${message}</div>`;
+            results.style.display = 'block';
+        }
+
+        function showResults(data) {
+            const results = document.getElementById('results');
+            
+            // Bias Analysis
+            const biasAnalysis = document.getElementById('biasAnalysis');
+            const bias = data.bias_analysis.predicted_bias;
+            const confidence = (data.bias_analysis.confidence * 100).toFixed(1);
+            
+            biasAnalysis.innerHTML = `
+                <div class="bias-header">
+                    <span class="bias-badge bias-${bias}">${bias.toUpperCase()}</span>
+                    <span class="confidence-text">Confidence: ${confidence}%</span>
+                </div>
+                <div class="video-info">
+                    <div class="video-title">${data.bias_analysis.video_info.title}</div>
+                    <div class="video-channel">Channel: ${data.bias_analysis.video_info.channel}</div>
+                    <div class="video-description">${data.bias_analysis.video_info.description}</div>
+                </div>
+                <button class="show-more-btn" onclick="toggleAdvancedAnalytics()">Show Advanced Analytics</button>
+                <div class="advanced-analytics" id="advancedAnalytics">
+                    <h3 style="margin-bottom: 15px; color: #667eea;">Classification Details</h3>
+                    <div class="analytics-grid">
+                        <div class="analytics-item">
+                            <div class="analytics-label">Predicted Bias</div>
+                            <div class="analytics-value">${bias.toUpperCase()}</div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-label">Confidence Score</div>
+                            <div class="analytics-value">${confidence}%</div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-label">Model Version</div>
+                            <div class="analytics-value">${data.bias_analysis.model_version}</div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-label">Analysis Method</div>
+                            <div class="analytics-value">${data.bias_analysis.fallback_used ? 'Transformer Fallback' : 'Primary Classifier'}</div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-label">Source Known</div>
+                            <div class="analytics-value">${data.bias_analysis.source_known ? 'Yes' : 'No'}</div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-label">Confidence Threshold</div>
+                            <div class="analytics-value">${(data.bias_analysis.confidence_threshold * 100).toFixed(0)}%</div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-label">Video Duration</div>
+                            <div class="analytics-value">${formatDuration(data.bias_analysis.video_info.duration)}</div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-label">View Count</div>
+                            <div class="analytics-value">${formatNumber(data.bias_analysis.video_info.view_count)}</div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-label">Upload Date</div>
+                            <div class="analytics-value">${data.bias_analysis.video_info.upload_date}</div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-label">Language</div>
+                            <div class="analytics-value">${data.bias_analysis.video_info.language}</div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-label">Text Length</div>
+                            <div class="analytics-value">${data.bias_analysis.classification_data.text_length} chars</div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-label">Features Used</div>
+                            <div class="analytics-value">${data.bias_analysis.features_used.join(', ')}</div>
+                        </div>
+                    </div>
+                    
+                    ${data.bias_analysis.source_bias_info && Object.keys(data.bias_analysis.source_bias_info).length > 0 ? `
+                    <div style="margin-top: 25px;">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">Source Bias Information</h4>
+                        <div class="analytics-grid">
+                            <div class="analytics-item">
+                                <div class="analytics-label">Source Bias</div>
+                                <div class="analytics-value">${data.bias_analysis.source_bias_info.bias ? data.bias_analysis.source_bias_info.bias.toUpperCase() : 'Unknown'}</div>
+                            </div>
+                            <div class="analytics-item">
+                                <div class="analytics-label">Bias Score</div>
+                                <div class="analytics-value">${data.bias_analysis.source_bias_info.score ? data.bias_analysis.source_bias_info.score.toFixed(2) : 'N/A'}</div>
+                            </div>
+
+                            <div class="analytics-item">
+                                <div class="analytics-label">Match Type</div>
+                                <div class="analytics-value">${data.bias_analysis.source_bias_info.match_type || 'Exact'}</div>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    <div style="margin-top: 25px;">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">Probability Distribution</h4>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            ${Object.entries(data.bias_analysis.probabilities).map(([bias, prob]) => `
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <div style="width: 60px; font-weight: 600; color: #ffffff;">${bias.toUpperCase()}</div>
+                                    <div style="flex: 1; background: #333333; height: 20px; position: relative;">
+                                        <div style="width: ${prob * 100}%; height: 100%; background: #667eea; transition: width 0.3s ease;"></div>
+                                    </div>
+                                    <div style="width: 80px; text-align: right; font-weight: 600; color: #ffffff;">${(prob * 100).toFixed(1)}%</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 25px; padding: 15px; background: #1a1a1a; border: 1px solid #333333;">
+                        <h4 style="color: #667eea; margin-bottom: 10px;">Analysis Timestamp</h4>
+                        <div style="color: #cccccc; font-family: monospace;">${data.bias_analysis.analysis_timestamp}</div>
+                    </div>
+                </div>
+            `;
+            
+            // Keywords
+            const keywordsSection = document.getElementById('keywordsSection');
+            keywordsSection.innerHTML = `
+                <div class="keywords-title">Extracted Keywords</div>
+                <div class="keyword-tags">
+                    ${data.keywords.map(keyword => `<span class="keyword-tag">${keyword}</span>`).join('')}
+                </div>
+            `;
+            
+            // Recommendations
+            const recommendationsSection = document.getElementById('recommendationsSection');
+            if (data.recommendations && data.recommendations.length > 0) {
+                recommendationsSection.innerHTML = `
+                    <div class="recommendations-title">Opposing Perspective Recommendations (${data.recommendations.length})</div>
+                    ${data.recommendations.map(rec => `
+                        <div class="recommendation-card">
+                            <div class="rec-title">${rec.title}</div>
+                            <div class="rec-channel">Channel: ${rec.channel_name}</div>
+                            <div class="video-embed">
+                                <iframe 
+                                    src="https://www.youtube.com/embed/${rec.video_id}" 
+                                    title="${rec.title}"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                    allowfullscreen>
+                                </iframe>
+                            </div>
+                            <a href="${rec.url}" target="_blank" class="rec-link">Watch on YouTube</a>
+                        </div>
+                    `).join('')}
+                `;
+            } else {
+                recommendationsSection.innerHTML = `
+                    <div class="recommendations-title">Opposing Perspective Recommendations</div>
+                    <p style="color: #cccccc;">No recommendations found. This could be due to:</p>
+                    <ul style="margin-left: 20px; margin-top: 15px; color: #cccccc;">
+                        <li>Limited opposing content available</li>
+                        <li>YouTube API quota exceeded</li>
+                        <li>No suitable opposing sources found</li>
+                    </ul>
+                `;
+            }
+            
+            results.style.display = 'block';
+        }
+
+        function toggleAdvancedAnalytics() {
+            const analytics = document.getElementById('advancedAnalytics');
+            const button = document.querySelector('.show-more-btn');
+            
+            if (analytics.classList.contains('show')) {
+                analytics.classList.remove('show');
+                button.textContent = 'Show Advanced Analytics';
+            } else {
+                analytics.classList.add('show');
+                button.textContent = 'Hide Advanced Analytics';
+            }
+        }
+
+        function formatDuration(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = Math.floor(seconds % 60);
+            const parts = [];
+            if (h > 0) parts.push(`${h}h`);
+            if (m > 0) parts.push(`${m}m`);
+            if (s > 0 || parts.length === 0) parts.push(`${s}s`);
+            return parts.join('');
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+    </script>
+</body>
+</html>
