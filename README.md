@@ -12,6 +12,12 @@ The Research Object group are the research developers who are responsible for a 
 
 Please see the [project wiki pages](https://gitlab.cs.mcgill.ca/jvybihal/healthu-ui-chrome/-/wikis/home) for living project documentation.  
 
+###  Note
+This repository is currently in a transitional phase as we establish a final architecture 
+Currently it's best described as a collection of individually authored, unintegrated project modules  
+Please look inside a given sub-project folder README for context
+
+
 ### Overview
 
 The project is composed of three root modules: (a) the frontend GUI user facing interface, (b) the middleware providing the functionality of the extension, and (c) the backend, both server and local storage, that provides the control and content data.
