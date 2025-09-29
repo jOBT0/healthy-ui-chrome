@@ -1,0 +1,1577 @@
+{
+  "metadata": {
+    "created_at": "2025-08-20T04:03:45.970464",
+    "total_sources": 196,
+    "version": "1.0"
+  },
+  "sources": {
+    "new york times (news)": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 1227,
+      "confidence": 0.9,
+      "total_confidence": 1104.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "chicago tribune": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 38,
+      "confidence": 0.9,
+      "total_confidence": 34.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "new york post (news)": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 462,
+      "confidence": 0.9,
+      "total_confidence": 415.8,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the epoch times": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 129,
+      "confidence": 0.9,
+      "total_confidence": 116.10000000000001,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "washington post": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 1257,
+      "confidence": 0.9,
+      "total_confidence": 1131.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "reuters": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 622,
+      "confidence": 0.9,
+      "total_confidence": 559.8000000000001,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "daily beast": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 108,
+      "confidence": 0.9,
+      "total_confidence": 97.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "fox news (online news)": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 2062,
+      "confidence": 0.9000000000000014,
+      "total_confidence": 1855.8000000000027,
+      "last_updated": "2025-08-20T04:03:45.970464"
+    },
+    "huffpost": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 747,
+      "confidence": 0.9,
+      "total_confidence": 672.3000000000001,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "politico": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 711,
+      "confidence": 0.9,
+      "total_confidence": 639.9,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "cnbc": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 237,
+      "confidence": 0.9,
+      "total_confidence": 213.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "washington examiner": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 706,
+      "confidence": 0.9,
+      "total_confidence": 635.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "nbc news (online)": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 358,
+      "confidence": 0.9,
+      "total_confidence": 322.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "usa today": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 637,
+      "confidence": 0.9,
+      "total_confidence": 573.3000000000001,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "townhall": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 455,
+      "confidence": 0.9,
+      "total_confidence": 409.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "cnn (online news)": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 1628,
+      "confidence": 0.9,
+      "total_confidence": 1465.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "daily mail": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 42,
+      "confidence": 0.9,
+      "total_confidence": 37.800000000000004,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "slate": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 65,
+      "confidence": 0.9,
+      "total_confidence": 58.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the hill": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 880,
+      "confidence": 0.9,
+      "total_confidence": 792.0,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "npr (online news)": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 638,
+      "confidence": 0.9,
+      "total_confidence": 574.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "washington times": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 950,
+      "confidence": 0.9,
+      "total_confidence": 855.0,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "daily kos": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 41,
+      "confidence": 0.9,
+      "total_confidence": 36.9,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "raw story": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "forbes": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 68,
+      "confidence": 0.9,
+      "total_confidence": 61.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "marketwatch": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 62,
+      "confidence": 0.9,
+      "total_confidence": 55.800000000000004,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "newsmax (news)": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 344,
+      "confidence": 0.9,
+      "total_confidence": 309.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "military times": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 8,
+      "confidence": 0.9,
+      "total_confidence": 7.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "washington free beacon": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 25,
+      "confidence": 0.9,
+      "total_confidence": 22.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "wall street journal (news)": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 854,
+      "confidence": 0.9,
+      "total_confidence": 768.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "bloomberg": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 149,
+      "confidence": 0.9,
+      "total_confidence": 134.1,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the guardian": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 235,
+      "confidence": 0.9,
+      "total_confidence": 211.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "bbc news": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 350,
+      "confidence": 0.9,
+      "total_confidence": 315.0,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "associated press": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 402,
+      "confidence": 0.9,
+      "total_confidence": 361.8,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "abc news (online)": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 193,
+      "confidence": 0.9,
+      "total_confidence": 173.70000000000002,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "axios": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 281,
+      "confidence": 0.9,
+      "total_confidence": 252.9,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "cbs news (online)": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 178,
+      "confidence": 0.9,
+      "total_confidence": 160.20000000000002,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "vox": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 271,
+      "confidence": 0.9,
+      "total_confidence": 243.9,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "fox news (opinion)": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 34,
+      "confidence": 0.9,
+      "total_confidence": 30.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "newsweek": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 155,
+      "confidence": 0.9,
+      "total_confidence": 139.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "cbn": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 131,
+      "confidence": 0.9,
+      "total_confidence": 117.9,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "breitbart news": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 216,
+      "confidence": 0.9,
+      "total_confidence": 194.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "vice": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 33,
+      "confidence": 0.9,
+      "total_confidence": 29.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "dan mclaughlin": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "roll call": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 16,
+      "confidence": 0.9,
+      "total_confidence": 14.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the daily wire": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 128,
+      "confidence": 0.9,
+      "total_confidence": 115.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the blaze": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 245,
+      "confidence": 0.9,
+      "total_confidence": 220.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "guest writer": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 16,
+      "confidence": 0.9,
+      "total_confidence": 14.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "guest writer - right": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 85,
+      "confidence": 0.9,
+      "total_confidence": 76.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "cnn business": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 54,
+      "confidence": 0.9,
+      "total_confidence": 48.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "chicago sun-times": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "cnn (opinion)": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 55,
+      "confidence": 0.9,
+      "total_confidence": 49.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "yahoo news": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 44,
+      "confidence": 0.9,
+      "total_confidence": 39.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "media matters": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 9,
+      "confidence": 0.9,
+      "total_confidence": 8.1,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "new york times (opinion)": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 45,
+      "confidence": 0.9,
+      "total_confidence": 40.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "defense one": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 7,
+      "confidence": 0.9,
+      "total_confidence": 6.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the post millennial": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 11,
+      "confidence": 0.9,
+      "total_confidence": 9.9,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the daily caller": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 233,
+      "confidence": 0.9,
+      "total_confidence": 209.70000000000002,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "mother jones": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 26,
+      "confidence": 0.9,
+      "total_confidence": 23.400000000000002,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the week - news": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 35,
+      "confidence": 0.9,
+      "total_confidence": 31.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "christian science monitor": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 129,
+      "confidence": 0.9,
+      "total_confidence": 116.10000000000001,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "national review": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 383,
+      "confidence": 0.9,
+      "total_confidence": 344.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "los angeles times": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 115,
+      "confidence": 0.9,
+      "total_confidence": 103.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the atlantic": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 45,
+      "confidence": 0.9,
+      "total_confidence": 40.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "poynter": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 15,
+      "confidence": 0.9,
+      "total_confidence": 13.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "paul krugman": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "jim geraghty": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 10,
+      "confidence": 0.9,
+      "total_confidence": 9.0,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "buzzfeed news": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 44,
+      "confidence": 0.9,
+      "total_confidence": 39.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "salon": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 71,
+      "confidence": 0.9,
+      "total_confidence": 63.9,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "fivethirtyeight": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 31,
+      "confidence": 0.9,
+      "total_confidence": 27.900000000000002,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "dana milbank": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "factcheck.org": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 20,
+      "confidence": 0.9,
+      "total_confidence": 18.0,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "guest writer - left": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 61,
+      "confidence": 0.9,
+      "total_confidence": 54.9,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "financial times": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 9,
+      "confidence": 0.9,
+      "total_confidence": 8.1,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the verge": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 20,
+      "confidence": 0.9,
+      "total_confidence": 18.0,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "reason": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 104,
+      "confidence": 0.9,
+      "total_confidence": 93.60000000000001,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "associated press fact check": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 103,
+      "confidence": 0.9,
+      "total_confidence": 92.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "new york magazine": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 26,
+      "confidence": 0.9,
+      "total_confidence": 23.400000000000002,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "rich lowry": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 14,
+      "confidence": 0.9,
+      "total_confidence": 12.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "politifact": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 13,
+      "confidence": 0.9,
+      "total_confidence": 11.700000000000001,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "guest writer - center": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 30,
+      "confidence": 0.9,
+      "total_confidence": 27.0,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "fox business": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 97,
+      "confidence": 0.9,
+      "total_confidence": 87.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "al jazeera": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 38,
+      "confidence": 0.9,
+      "total_confidence": 34.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "wall street journal (opinion)": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 57,
+      "confidence": 0.9,
+      "total_confidence": 51.300000000000004,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "propublica": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the telegraph - uk": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "new york post (opinion)": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 21,
+      "confidence": 0.9,
+      "total_confidence": 18.900000000000002,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "ben shapiro": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "multiple writers - lean left": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "scotusblog": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 14,
+      "confidence": 0.9,
+      "total_confidence": 12.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "bustle": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 7,
+      "confidence": 0.9,
+      "total_confidence": 6.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the independent": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 17,
+      "confidence": 0.9,
+      "total_confidence": 15.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "david harsanyi": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 6,
+      "confidence": 0.9,
+      "total_confidence": 5.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "msnbc": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 28,
+      "confidence": 0.9,
+      "total_confidence": 25.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "multiple writers - center": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "thinkprogress": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 18,
+      "confidence": 0.9,
+      "total_confidence": 16.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "foreign policy": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 9,
+      "confidence": 0.9,
+      "total_confidence": 8.1,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "u.s. news & world report": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 18,
+      "confidence": 0.9,
+      "total_confidence": 16.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "deseret news": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 24,
+      "confidence": 0.9,
+      "total_confidence": 21.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "insider": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 85,
+      "confidence": 0.9,
+      "total_confidence": 76.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "new york daily news": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 31,
+      "confidence": 0.9,
+      "total_confidence": 27.900000000000002,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "allsides": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 19,
+      "confidence": 0.9,
+      "total_confidence": 17.1,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "international business times": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 19,
+      "confidence": 0.9,
+      "total_confidence": 17.1,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "common dreams": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "columbia journalism review": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "howard kurtz": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "tucker carlson": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 11,
+      "confidence": 0.9,
+      "total_confidence": 9.9,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "snopes": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 6,
+      "confidence": 0.9,
+      "total_confidence": 5.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "brookings institution": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the dallas morning news": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 8,
+      "confidence": 0.9,
+      "total_confidence": 7.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "pew research center": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 8,
+      "confidence": 0.9,
+      "total_confidence": 7.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "fortune": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 9,
+      "confidence": 0.9,
+      "total_confidence": 8.1,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "vanity fair": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 24,
+      "confidence": 0.9,
+      "total_confidence": 21.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "mediaite": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 22,
+      "confidence": 0.9,
+      "total_confidence": 19.8,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the root": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 8,
+      "confidence": 0.9,
+      "total_confidence": 7.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "variety": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "quartz": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "realclearpolitics": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 12,
+      "confidence": 0.9,
+      "total_confidence": 10.8,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "atlanta journal-constitution": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 6,
+      "confidence": 0.9,
+      "total_confidence": 5.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "newsnation": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 23,
+      "confidence": 0.9,
+      "total_confidence": 20.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "charles blow": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "miami herald": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 8,
+      "confidence": 0.9,
+      "total_confidence": 7.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "techcrunch": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "san antonio express-news": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "jennifer rubin": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 11,
+      "confidence": 0.9,
+      "total_confidence": 9.9,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "time magazine": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 38,
+      "confidence": 0.9,
+      "total_confidence": 34.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "az central": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "new republic": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 6,
+      "confidence": 0.9,
+      "total_confidence": 5.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "one america news network (oan)": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 7,
+      "confidence": 0.9,
+      "total_confidence": 6.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "independent journal review": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 13,
+      "confidence": 0.9,
+      "total_confidence": 11.700000000000001,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the texas tribune": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 19,
+      "confidence": 0.9,
+      "total_confidence": 17.1,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the texan": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "hotair": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 15,
+      "confidence": 0.9,
+      "total_confidence": 13.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "gallup": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 7,
+      "confidence": 0.9,
+      "total_confidence": 6.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the federalist": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 36,
+      "confidence": 0.9,
+      "total_confidence": 32.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "san francisco chronicle": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 8,
+      "confidence": 0.9,
+      "total_confidence": 7.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "zerohedge": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 8,
+      "confidence": 0.9,
+      "total_confidence": 7.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "rollingstone.com": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 9,
+      "confidence": 0.9,
+      "total_confidence": 8.1,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "boston herald": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the boston globe": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 11,
+      "confidence": 0.9,
+      "total_confidence": 9.9,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the dispatch": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the sacramento bee": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "tampa bay times": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "david ignatius": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "cnsnews.com": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 6,
+      "confidence": 0.9,
+      "total_confidence": 5.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "fox news latino": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "pinknews": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the american spectator": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 18,
+      "confidence": 0.9,
+      "total_confidence": 16.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the new yorker": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 8,
+      "confidence": 0.9,
+      "total_confidence": 7.2,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "heavy.com": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 9,
+      "confidence": 0.9,
+      "total_confidence": 8.1,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "cnet": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 12,
+      "confidence": 0.9,
+      "total_confidence": 10.8,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "stat": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 16,
+      "confidence": 0.9,
+      "total_confidence": 14.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "south china morning post": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "charles krauthammer": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "eugene robinson": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the jerusalem post": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "voice of america": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "erik wemple": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "andrew c. mccarthy": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 7,
+      "confidence": 0.9,
+      "total_confidence": 6.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "wired": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 7,
+      "confidence": 0.9,
+      "total_confidence": 6.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the kyiv independent": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "lgbtq nation": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "tiana lowe": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the intercept": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 12,
+      "confidence": 0.9,
+      "total_confidence": 10.8,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "bet": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "matt lewis": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "calmatters": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the philadelphia inquirer": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "marc a. thiessen": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 7,
+      "confidence": 0.9,
+      "total_confidence": 6.3,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "michael brendan dougherty": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "deutsche welle": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "idaho statesman": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "kyle smith": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "sfgate": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "mashable": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "john podhoretz": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "jeff jacoby": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the week - opinion": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "jacobin": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the columbus dispatch": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "paul waldman": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 6,
+      "confidence": 0.9,
+      "total_confidence": 5.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "just the news": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "thomas l. friedman": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "orlando sentinel": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the oregonian": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the daily signal": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 12,
+      "confidence": 0.9,
+      "total_confidence": 10.8,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the american conservative": {
+      "bias": "right",
+      "score": 1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the economist": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "houston chronicle": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 4,
+      "confidence": 0.9,
+      "total_confidence": 3.6,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "pbs newshour": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 6,
+      "confidence": 0.9,
+      "total_confidence": 5.4,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "wbur": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "national journal": {
+      "bias": "center",
+      "score": 0.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "democracy now!": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 5,
+      "confidence": 0.9,
+      "total_confidence": 4.5,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "nbc today show": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "the nation": {
+      "bias": "left",
+      "score": -1.0,
+      "count": 3,
+      "confidence": 0.9,
+      "total_confidence": 2.7,
+      "last_updated": "2025-08-19T21:32:59.626709"
+    },
+    "rebel news": {
+      "bias": "right",
+      "score": 0.978097500709387,
+      "count": 20,
+      "confidence": 0.9780975007093872,
+      "total_confidence": 19.561950014187744,
+      "last_updated": "2025-08-20T02:26:25.881655"
+    },
+    "liberal hivemind": {
+      "bias": "right",
+      "score": 0.9541690349578857,
+      "count": 1,
+      "confidence": 0.9541690349578857,
+      "total_confidence": 0.9541690349578857,
+      "last_updated": "2025-08-20T03:42:39.495354"
+    }
+  }
+}
