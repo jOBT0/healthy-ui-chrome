@@ -1,9 +1,9 @@
 import http.client
 import json
 from youtube_transcript_api import YouTubeTranscriptApi
-import GoChromeExtension.app.go_interface as go_interface
+import go_interface
 import re
-import GoChromeExtension.app.keyword_ex as keyword_ex
+import keyword_ex
 
 trk = keyword_ex.TextRankKeyword()
 

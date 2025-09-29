@@ -40,7 +40,7 @@ RUN python -m pip install -r requirements.txt
 USER appuser
 
 # Copy the source code into the container.
-COPY .. /app
+COPY . /app
 
 ENV FLASK_APP=app.py
 

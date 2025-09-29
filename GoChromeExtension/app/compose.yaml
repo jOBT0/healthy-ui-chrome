@@ -2,7 +2,7 @@ services:
   flask-app:
     container_name: HealthyUI_Backend
     build: 
-      context: ..
+      context: .
       args:
         ENV: ${ENV}
     ports: 
