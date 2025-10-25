@@ -1,6 +1,6 @@
 # Healthy UI Chrome
 
-A chrome extension that explores ways of modifying a user's YouTube experience encouraging a healthy social media experience. The goal is to create a free open source project for the public that is maintained and expanded upon by the community.
+A Chrome extension that explores ways of modifying a user's YouTube experience encouraging a healthy social media experience. The goal is to create a free open source project for the public that is maintained and expanded upon by the community.
 
 The development team is divided into two groups:
 - The Software Engineering group

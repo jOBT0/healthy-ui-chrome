@@ -17,7 +17,7 @@ app = Flask(__name__)
 #
 #   inside app_domain/user.py create generic functions like 'create_new_user()', save_user_data() etc
 #
-#   from here, you can call into other services, database layers, external APIs etc
+#   from here, you can call into other services, database layers via the DAO, external APIs
 #
 #  there is no need to be overly formal, if your goal is to just look up user info and return it, there is no need to create an additional service layer piece
 #  unless the logic starts to get complex, or needs to be reused across multiple routes / domains etc

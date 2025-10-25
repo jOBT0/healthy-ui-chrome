@@ -1,6 +1,6 @@
 """
 NOTE: don't delete these entity imports,
-they appear as unused but they are autoloaded by SQLAchemny to manage schema
+they can appear as unused in your IDE, but they are used by SQLAlchemny to manage schema
 """
 
 from adaptors.repository.base import Base
