@@ -7,6 +7,9 @@ app = Flask(__name__)
 #########################################################
 # GENERAL GETTING STARTED STRUCTURE
 #
+#   you can run this python app in a generic venv, with the database supplied by docker
+#
+#
 #   create a route here, HTTP API layer for GET/POST request info
 #
 #   the route is thin, just calls into app domain layer
