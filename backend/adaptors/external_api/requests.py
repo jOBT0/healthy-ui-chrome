@@ -15,7 +15,7 @@ def antonyms_requests(words: List[str]) -> List[str]:
         synonyms_json_validator = json.load(file)
 
     if not uid or not tokenid:
-        print("Synonyms UID or TokenID have not found")
+        print("Synonyms UID or TokenID not found")
         return antonyms
 
     for word in words:
