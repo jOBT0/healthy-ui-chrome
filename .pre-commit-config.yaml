@@ -1,0 +1,47 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: check-added-large-files
+        files: ^src/.*\.py$
+      - id: end-of-file-fixer
+        files: ^src/.*\.py$
+      - id: trailing-whitespace
+        files: ^src/.*\.py$
+      - id: check-yaml
+        files: ^src/.*\.py$
+      - id: check-merge-conflict
+        files: ^src/.*\.py$
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.13
+    hooks:
+      - id: ruff-check
+        args: [ --fix ]
+        files: ^src/.*\.py$
+        exclude: '(^|/)_ARCHIVE/'
+      - id: ruff-format
+        files: ^src/.*\.py$
+        exclude: '(^|/)_ARCHIVE/'
+
+  - repo: local
+    hooks:
+      - id: safety-uv
+        name: safety check for uv
+#        entry: bash -c "./.venv/bib/uv pip freeze > .safety-reqs.txt && safety scan --file .safety-reqs.txt"
+        entry: scripts/safety-uv.sh
+        pass_filenames: false
+        language: system
+
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.8.3
+    hooks:
+      - id: bandit
+        name: bandit security checks
+        files: ^src/.*\.py$
+        exclude: '(^|/)_ARCHIVE/'
+        args:
+          - --severity-level
+          - medium        # ignore LOW
+          - --confidence-level
+          - medium        # ignore LOW-confidence hits too

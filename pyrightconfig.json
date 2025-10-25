@@ -1,0 +1,29 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "**/__pycache__",
+    ".venv"
+  ],
+  "ignore": [
+    "src/futility_scripts"
+  ],
+  "defineConstant": {
+    "DEBUG": true
+  },
+  "stubPath": "src/stubs",
+  "reportMissingTypeStubs": false,
+  "pythonVersion": "3.12",
+  "reportMissingImports": false,
+  "reportImportCycles": false,
+  "reportMissingModuleSource": false,
+  "reportAttributeAccessIssue": false,
+  "executionEnvironments": [
+    {
+      "root": "src"
+    }
+  ]
+}

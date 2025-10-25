@@ -1,0 +1,1 @@
+// any kind of DTOs and types related to queries go here

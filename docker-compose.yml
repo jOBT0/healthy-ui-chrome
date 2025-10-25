@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: mydb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - hui-network
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
+    name: hui_postgres_data
+
+networks:
+  hui-network:
+    driver: bridge

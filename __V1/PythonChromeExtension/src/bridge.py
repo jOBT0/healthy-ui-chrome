@@ -6,7 +6,7 @@ def send_to_scoring(model_url: str, payload: dict, timeout=10) -> dict:
     Expected payload shape (example):
     {
       "subreddit": "r/example",
-      "post": "text...",
+      "post": "text...",x
       "comments": ["c1", "c2"]
     }
     """
