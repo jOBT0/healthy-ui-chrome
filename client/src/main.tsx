@@ -11,6 +11,15 @@ import { CssBaseline } from '@mui/material'
 import { ThemeProvider } from '@mui/material/styles'
 import theme from './theme'
 
+if (import.meta.env.MODE === 'extension') {
+  const width = '640px'
+  const height = '720px'
+  document.documentElement.style.width = width
+  document.documentElement.style.height = height
+  document.body.style.width = width
+  document.body.style.height = height
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

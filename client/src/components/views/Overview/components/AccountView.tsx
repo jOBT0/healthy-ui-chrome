@@ -11,10 +11,11 @@ import {
 import { useAccountSnapshot } from 'queries/queriesHooks'
 import useAsyncRender from 'hooks/useAsyncRender'
 import theme from 'theme'
+import { AccountSummary } from 'queries/types'
 
 const accountID = import.meta.env.VITE_ACCOUNT_ID
 
-const AccountTable = ({ data }: { data: any }) => {
+const AccountTable = ({ data }: { data: AccountSummary }) => {
   const tableHead = (
     <TableHead>
       <TableRow>
@@ -54,11 +55,14 @@ const AccountTable = ({ data }: { data: any }) => {
 export default function AccountView() {
   const { data, isLoading, error } = useAccountSnapshot(accountID)
 
-  const staticData = {
+  const fallbackAccount: AccountSummary = {
     userId: 'user123'
   }
 
-  return useAsyncRender(isLoading, error, data?.account, (d) => (
-    <AccountTable data={staticData} />
-  ))
+  return useAsyncRender(
+    isLoading,
+    error,
+    data?.account ?? fallbackAccount,
+    (account) => <AccountTable data={account} />
+  )
 }
