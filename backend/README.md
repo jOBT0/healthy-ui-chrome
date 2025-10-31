@@ -32,29 +32,29 @@ we are using UV
 https://github.com/astral-sh/uv
 https://docs.astral.sh/uv/
 
-(from the project root, i.e. not in the backend directory)
+**** (from the project root, i.e. not in the backend directory)
 
-## start the DB service
+## start the DB service (1. Need it every time. if cmd not found, install and open it from here https://docs.docker.com/desktop/install/mac/)
 
-docker compose up
+docker compose up -d
 
-## create virtual environment
+## create virtual environment (for the first time only, if cmd not found -> pip install uv)
 
-uv venv .venv
-
-## activate it
+uv venv --python 3.12 .venv
+- has been tweaked to avoid failing dependency.
+## activate it (2. Every time)
 
 source .venv/bin/activate
 
-## sync/install all python modules via uv
+## sync/install all python modules via uv (only first time)
 
 uv sync
 
-## run the flask app via its development server
+## run the flask app via its development server (3. Every time)
 
 cd backend && python app.py
-you should see a message like
 
+you should see a message like:
 * Serving Flask app 'app'
 * Debug mode: on
   WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
@@ -64,7 +64,7 @@ you should see a message like
 * Debugger is active!
 * Debugger PIN: 752-457-810
 
-visit
+visit:
 http://127.0.0.1:5000/
 in a browser and you should see
 a test response like (these endpoints will change but just to see that the server is working)
@@ -80,22 +80,28 @@ a test response like (these endpoints will change but just to see that the serve
 "service": "Healthy UI Backend"
 }
 
-Next, try to run init_db.py to sset up the DB schema (make sure you have already run docker compose up so that the db
+- Next, try to run init_db.py to sset up the DB schema (make sure you have already run docker compose up so that the db
 service is established)
 
 perhaps in a new tab go the project root, make sure you are still in the python v env!
-
 
 $ source .venv/bin/activate 
 $ cd backend 
 $ PYTHONPATH=./ python adaptors/repository/init_db.py
 
-if all goes well, you should see  Created all tables successfully
+if all goes well, you should see: Created all tables successfully
 
 how to review tables? 
 use the PG CLI (post grese cli) 
 OR jetbrains Data Grip (free license as a mcgill student) is a great UI for managing and reviewing all kinds of DBs 
+Or use SQLTOOLS VS extension (if using VS Code, if not use any other alternative) and connect to PostgreSQL DB driver (install it too), populate the fields from .env file in root dir.
 
+if ever need to change the tables/schemas, you need to:
+-Start the DB if it isn’t already: run [docker compose up -d postgres] from the repo root.
+-Drop the old table inside the container: [docker compose exec postgres psql -U myuser -d mydb], then run [DROP TABLE IF EXISTS "tableName" CASCADE;] followed by \q.
+-Recreate the schema using the updated model: with your venv active, run PYTHONPATH=./ python adaptors/repository/init_db.py from the backend directory; it should print “Created all tables successfully”.
+-Confirm the columns and the change you made by checking SQLTOOLs or re-entering [docker ... psql ..] from above and run \d "tableName" .
+-Restart [python app.py] and retry the endpoint.
 
 ## @anastasia's team, what are the next steps here?
 

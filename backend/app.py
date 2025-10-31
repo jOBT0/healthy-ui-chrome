@@ -1,5 +1,7 @@
 from flask import Flask, jsonify, request
 
+from app_domain.user import store_session_id
+
 app = Flask(__name__)
 
 
@@ -70,6 +72,24 @@ def api_factcheck():
     qs = [q for q in queries.split(",") if q] if queries else []
     base = {"global warming": [{"text": "Sample fact-check claim", "publisher": "Example.org"}]}
     return jsonify({q: base.get(q, []) for q in qs} if qs else base)
+
+
+@app.post("/api/session")
+def create_session():
+    payload = request.get_json(silent=True) or {}
+    session_id = payload.get("sessionId") or payload.get("session_id")
+
+    if not isinstance(session_id, str):
+        return jsonify({"error": "sessionId is required"}), 400
+
+    try:
+        user = store_session_id(session_id)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e: 
+        return jsonify({"error": "Failed to store session", "details": str(e)}), 500
+
+    return jsonify({"sessionId": user.id, "timestamp": user.timestamp}), 201
 
 if __name__ == "__main__":
     # IMPORTANT: keep this process running in this terminal
