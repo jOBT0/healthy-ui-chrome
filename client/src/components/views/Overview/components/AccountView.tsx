@@ -14,6 +14,7 @@ import theme from 'theme'
 import { AccountSummary } from 'queries/types'
 
 const accountID = import.meta.env.VITE_ACCOUNT_ID
+const isExtensionBuild = import.meta.env.MODE === 'extension'
 
 const AccountTable = ({ data }: { data: AccountSummary }) => {
   const tableHead = (
@@ -53,7 +54,10 @@ const AccountTable = ({ data }: { data: AccountSummary }) => {
 }
 
 export default function AccountView() {
-  const { data, isLoading, error } = useAccountSnapshot(accountID)
+  const shouldFetchSnapshot = Boolean(accountID) && !isExtensionBuild
+  const { data, isLoading, error } = useAccountSnapshot(
+    shouldFetchSnapshot ? accountID : undefined
+  )
 
   const fallbackAccount: AccountSummary = {
     userId: 'user123'
