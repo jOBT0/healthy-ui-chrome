@@ -18,7 +18,7 @@ def _current_iso_timestamp() -> str:
 class VideoLog(Base):
     __tablename__ = "video_log"
 
-    id: Mapped[str] = mapped_column(String(255), primary_key=True, default=_default_id)
+    id: Mapped[str] = mapped_column(String(255), primary_key=True, default=_default_id) # Legacy, might remove it if not needed.
 
     session_id: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
 

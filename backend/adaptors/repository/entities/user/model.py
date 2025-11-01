@@ -1,15 +1,13 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import BigInteger, String, UniqueConstraint
+from sqlalchemy import String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from adaptors.repository.base import Base
 
 
-def _current_epoch_ms() -> int:
-    """Return current UTC time in milliseconds."""
-    now = datetime.now(timezone.utc)
-    return int(now.timestamp() * 1000)
+def _current_iso_timestamp() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
 class User(Base):
@@ -18,4 +16,4 @@ class User(Base):
 
     id: Mapped[str] = mapped_column(String(255), primary_key=True)
 
-    timestamp: Mapped[int] = mapped_column(BigInteger, nullable=False, index=True, default=_current_epoch_ms)
+    timestamp: Mapped[str] = mapped_column(String(64), nullable=False, index=True, default=_current_iso_timestamp)
