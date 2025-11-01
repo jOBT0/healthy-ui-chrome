@@ -1,7 +1,7 @@
 from flask import Flask, jsonify, request
 
 from app_domain.user import store_session_id
-from app_domain.video_log import create_video_log_entry
+from app_domain.video_log import create_video_log_entry, list_video_logs
 
 app = Flask(__name__)
 
@@ -91,6 +91,32 @@ def create_session():
         return jsonify({"error": "Failed to store session", "details": str(e)}), 500
 
     return jsonify({"session_id": user.id, "timestamp": user.timestamp}), 201
+
+
+@app.get("/api/video_log/<session_id>")
+def get_video_logs(session_id: str):
+    if not isinstance(session_id, str):
+        return jsonify({"error": "session_id must be a string"}), 400
+
+    try:
+        logs = list_video_logs(session_id)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve video logs", "details": str(e)}), 500
+
+    return jsonify({
+        "session_id": session_id,
+        "count": len(logs),
+        "youtube_urls": [
+            {
+                "id": log.id,
+                "youtube_url": log.youtube_url,
+                "timestamp": log.timestamp,
+            }
+            for log in logs
+        ]
+    })
 
 
 @app.post("/api/video_log")
