@@ -18,11 +18,18 @@ This backend can be used standalone for testing or integrated with the Chrome Ex
   Accepts a comma-separated list of YouTube video IDs and returns mocked statistics and titles.  
   *(This version uses placeholder data — no API keys required.)*
 
+- **Video Log Ingest** (`POST /api/video_log`)  
+  Accepts a JSON body with `session_id`, `youtube_url`, and optional ISO-8601 `timestamp`, validating the session and persisting the visit to the `video_log` table.
+
 - **News Headlines API (Mocked)** (`/api/news?queries=<topics>`)  
   Accepts a comma-separated list of topics and returns mocked news headlines for each topic.
 
 - **Fact-Check API (Mocked)** (`/api/factcheck?queries=<topics>`)  
   Accepts a comma-separated list of topics and returns mocked fact-check results.
+
+- **Session API** (`POST /api/session`)  
+  Accepts a JSON body with `session_id` (Chrome cookie), validates it as alphanumeric, and upserts the user record while returning the current timestamp.
+  Returns 400 for missing/invalid session id and 500 for storage/internal errors.
 
 ---
 

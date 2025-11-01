@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, request
 
 from app_domain.user import store_session_id
+from app_domain.video_log import create_video_log_entry
 
 app = Flask(__name__)
 
@@ -77,10 +78,10 @@ def api_factcheck():
 @app.post("/api/session")
 def create_session():
     payload = request.get_json(silent=True) or {}
-    session_id = payload.get("sessionId") or payload.get("session_id")
+    session_id = payload.get("session_id")
 
     if not isinstance(session_id, str):
-        return jsonify({"error": "sessionId is required"}), 400
+        return jsonify({"error": "session_id is required"}), 400
 
     try:
         user = store_session_id(session_id)
@@ -89,7 +90,37 @@ def create_session():
     except Exception as e: 
         return jsonify({"error": "Failed to store session", "details": str(e)}), 500
 
-    return jsonify({"sessionId": user.id, "timestamp": user.timestamp}), 201
+    return jsonify({"session_id": user.id, "timestamp": user.timestamp}), 201
+
+
+@app.post("/api/video_log")
+def create_video_log():
+    payload = request.get_json(silent=True) or {}
+    session_id = payload.get("session_id")
+    youtube_url = payload.get("youtube_url")
+    timestamp = payload.get("timestamp") # optional, can be None
+
+    if not isinstance(session_id, str) or not isinstance(youtube_url, str):
+        return jsonify({"error": "session_id and youtube_url are required"}), 400
+
+    try:
+        log = create_video_log_entry(session_id=session_id, youtube_url=youtube_url, timestamp=timestamp)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception as e:
+        return jsonify({"error": "Failed to store video log", "details": str(e)}), 500
+
+    return (
+        jsonify(
+            {
+                "id": log.id,
+                "session_id": log.session_id,
+                "youtube_url": log.youtube_url,
+                "timestamp": log.timestamp,
+            }
+        ),
+        201,
+    )
 
 if __name__ == "__main__":
     # IMPORTANT: keep this process running in this terminal
