@@ -1,6 +1,6 @@
 import * as React from 'react'
 import DashboardIcon from '@mui/icons-material/Dashboard'
-import ExtensionIcon from '@mui/icons-material/Extension'
+import HistoryIcon from '@mui/icons-material/History'
 import { Outlet } from 'react-router'
 import { ReactRouterAppProvider } from '@toolpad/core/react-router'
 import type { Navigation, Authentication } from '@toolpad/core/AppProvider'
@@ -17,9 +17,9 @@ const NAVIGATION: Navigation = [
     icon: <DashboardIcon />
   },
   {
-    segment: 'example',
-    title: 'Example Module',
-    icon: <ExtensionIcon />
+    segment: 'history',
+    title: 'History',
+    icon: <HistoryIcon />
   }
 ]
 

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import * as ReactDOM from 'react-dom/client'
-import { createBrowserRouter, RouterProvider } from 'react-router'
+import { createBrowserRouter, createHashRouter, Navigate, RouterProvider } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { CssBaseline } from '@mui/material'
 import { ThemeProvider } from '@mui/material/styles'
@@ -11,12 +11,14 @@ import '@fontsource/roboto/700.css'
 import App from './App'
 import Layout from 'layouts/DashboardLayout'
 import OverviewPage from 'pages/overview'
-import ExamplePage from 'pages/example'
+import HistoryPage from 'pages/history'
 import NotFoundPage from 'pages/not-found'
 import ErrorPage from 'pages/error'
 import theme from './theme'
 
-if (import.meta.env.MODE === 'extension') {
+const isExtensionBuild = import.meta.env.MODE === 'extension'
+
+if (isExtensionBuild) {
   const width = '640px'
   const height = '720px'
   document.documentElement.style.width = width
@@ -37,6 +39,10 @@ if (import.meta.env.MODE === 'extension') {
     rootEl.style.width = '100%'
     rootEl.style.height = '100%'
   }
+
+  if (window.location.pathname === '/index.html') {
+    window.history.replaceState(null, '', '/')
+  }
 }
 
 const queryClient = new QueryClient({
@@ -47,7 +53,7 @@ const queryClient = new QueryClient({
   }
 })
 
-const router = createBrowserRouter([
+const routes = [
   {
     Component: App,
     errorElement: <ErrorPage />,
@@ -58,15 +64,15 @@ const router = createBrowserRouter([
         children: [
           {
             index: true,
-            Component: OverviewPage
+            Component: () => <Navigate to="overview" replace />
           },
           {
             path: 'overview',
             Component: OverviewPage
           },
           {
-            path: 'example',
-            Component: ExamplePage
+            path: 'history',
+            Component: HistoryPage
           },
           {
             path: '*',
@@ -76,7 +82,9 @@ const router = createBrowserRouter([
       }
     ]
   }
-])
+]
+
+const router = isExtensionBuild ? createHashRouter(routes) : createBrowserRouter(routes)
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

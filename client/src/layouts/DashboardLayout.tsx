@@ -36,6 +36,7 @@ export default function Layout() {
     <DashboardLayout
       slots={{ toolbarActions: CustomActions }}
       branding={{ title: 'Healthy UI' }}
+      sidebarExpandedWidth={200}
       sx={{ position: 'fixed', inset: 0, height: '100%', width: '100%', overflow: 'hidden' }}
     >
       <Outlet />

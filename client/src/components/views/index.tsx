@@ -1,2 +1,2 @@
 export { default as Overview } from './Overview'
-export { default as ExampleModule } from './ExampleModule'
+export { default as HistoryView } from './History'
