@@ -7,16 +7,15 @@ from adaptors.repository.engine import SessionLocal
 from adaptors.repository.entities.user.model import User
 
 
-def _epoch_millis() -> int:
-    now = datetime.now(timezone.utc)
-    return int(now.timestamp() * 1000)
+def _current_iso_timestamp() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
 def store_session_id(session_id: str) -> User:
     if not session_id or not session_id.isalnum():
         raise ValueError("session_id must be a non-empty alphanumeric string")
 
-    timestamp = _epoch_millis()
+    timestamp = _current_iso_timestamp() 
 
     with SessionLocal() as session:
         user = session.get(User, session_id)
