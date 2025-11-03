@@ -57,7 +57,7 @@ However detailed documentation is still @todo
 An overview of the frontend can be found above in the [architecture overview wiki page](https://gitlab.cs.mcgill.ca/jvybihal/healthu-ui-chrome/-/wikis/Technical/High-Level-Architecture)
 However detailed documentation is still @todo
 
-### Chrome extension → Backend workflow *(updated by Omar)*
+### Chrome extension → Backend workflow
 
 The current Chrome extension bundle (`client/` → `extension/`) runs a React control panel alongside a service worker (`extension/background.js`) and a content script (`extension/contentScript.js`). Together they maintain a persistent session identifier and synchronise viewing activity with the Flask backend (`backend/app.py`):
 
