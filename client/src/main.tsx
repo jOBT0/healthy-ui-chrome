@@ -15,6 +15,8 @@ import HistoryPage from 'pages/history'
 import NotFoundPage from 'pages/not-found'
 import ErrorPage from 'pages/error'
 import theme from './theme'
+import Stats from 'components/views/Stats'
+import Settings from 'components/views/Settings'
 
 const isExtensionBuild = import.meta.env.MODE === 'extension'
 
@@ -73,6 +75,14 @@ const routes = [
           {
             path: 'history',
             Component: HistoryPage
+          },
+          {
+            path: 'stats',
+            Component: Stats,
+          },
+          {
+            path: 'settings',
+            Component: Settings,
           },
           {
             path: '*',
