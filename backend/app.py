@@ -1,7 +1,11 @@
 from flask import Flask, jsonify, request
 
 from app_domain.user import store_session_id
-from app_domain.video_log import create_video_log_entry
+from app_domain.video_log import (
+    create_video_log_entry,
+    list_video_logs,
+    count_video_logs
+)
 
 app = Flask(__name__)
 
@@ -93,6 +97,44 @@ def create_session():
     return jsonify({"session_id": user.id, "timestamp": user.timestamp}), 201
 
 
+@app.get("/api/video_log/<session_id>")
+def get_video_logs(session_id: str):
+    if not isinstance(session_id, str):
+        return jsonify({"error": "session_id must be a string"}), 400
+
+    limit_param = request.args.get("limit")
+    limit: int | None = None
+    if limit_param is not None:
+        try:
+            limit_value = int(limit_param)
+        except ValueError as exc:
+            return jsonify({"error": "limit must be a positive integer"}), 400
+        if limit_value <= 0:
+            return jsonify({"error": "limit must be greater than zero"}), 400
+        limit = limit_value
+
+    try:
+        logs = list_video_logs(session_id, limit=limit)
+        total_count = count_video_logs(session_id)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve video logs", "details": str(e)}), 500
+
+    return jsonify({
+        "session_id": session_id,
+        "count": total_count,
+        "youtube_urls": [
+            {
+                "id": log.id,
+                "youtube_url": log.youtube_url,
+                "timestamp": log.timestamp,
+            }
+            for log in logs
+        ]
+    })
+
+
 @app.post("/api/video_log")
 def create_video_log():
     payload = request.get_json(silent=True) or {}
@@ -121,6 +163,21 @@ def create_video_log():
         ),
         201,
     )
+
+
+@app.get("/api/user/<session_id>/video_count")
+def get_video_count(session_id: str):
+    if not isinstance(session_id, str):
+        return jsonify({"error": "session_id must be a string"}), 400
+
+    try:
+        count = count_video_logs(session_id)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception as exc:  # pylint: disable=broad-except
+        return jsonify({"error": "Failed to retrieve count", "details": str(exc)}), 500
+
+    return jsonify({"session_id": session_id, "count": count})
 
 if __name__ == "__main__":
     # IMPORTANT: keep this process running in this terminal

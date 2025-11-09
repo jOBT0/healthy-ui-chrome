@@ -56,10 +56,19 @@ def create_video_log_entry(
         return dao.create(session_id=session_id, youtube_url=youtube_url, timestamp=ts_value)
 
 
-def list_video_logs(session_id: str) -> list[VideoLog]:
+def list_video_logs(session_id: str, limit: int | None = None) -> list[VideoLog]:
     if not _is_valid_session(session_id):
         raise ValueError("session_id must be a non-empty alphanumeric string")
 
     with SessionLocal() as session:
         dao = VideoLogDAO(session)
-        return dao.list_for_session(session_id)
+        return dao.list_for_session(session_id, limit=limit)
+
+
+def count_video_logs(session_id: str) -> int:
+    if not _is_valid_session(session_id):
+        raise ValueError("session_id must be a non-empty alphanumeric string")
+
+    with SessionLocal() as session:
+        dao = VideoLogDAO(session)
+        return dao.count_for_session(session_id)

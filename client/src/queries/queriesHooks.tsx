@@ -1,14 +1,57 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { fetchAccountSnapshot } from 'queries/queries'
+import {
+  fetchAccountSnapshot,
+  fetchVideoCount,
+  fetchVideoHistory
+} from 'queries/queries'
 
 const STALE_TIME = 60_000
 const REFETCH_INTERVAL = 60_000
 
-export function useAccountSnapshot(ibAccountId: string) {
+export function useAccountSnapshot(ibAccountId: string | undefined) {
   return useQuery({
     queryKey: ['account_snapshot', ibAccountId],
-    queryFn: () => fetchAccountSnapshot(ibAccountId),
+    queryFn: () => {
+      if (!ibAccountId) {
+        throw new Error('Account ID is not configured')
+      }
+      return fetchAccountSnapshot(ibAccountId)
+    },
+    enabled: Boolean(ibAccountId),
+    staleTime: STALE_TIME,
+    refetchInterval: REFETCH_INTERVAL
+  })
+}
+
+const VIDEO_COUNT_QUERY_KEY = 'video_count'
+const VIDEO_HISTORY_QUERY_KEY = 'video_history'
+
+export function useVideoCount(sessionId: string | undefined) {
+  return useQuery({
+    queryKey: [VIDEO_COUNT_QUERY_KEY, sessionId],
+    queryFn: () => {
+      if (!sessionId) {
+        throw new Error('Session ID is not configured')
+      }
+      return fetchVideoCount(sessionId)
+    },
+    enabled: Boolean(sessionId),
+    staleTime: STALE_TIME,
+    refetchInterval: REFETCH_INTERVAL
+  })
+}
+
+export function useVideoHistory(sessionId: string | undefined, limit = 50) {
+  return useQuery({
+    queryKey: [VIDEO_HISTORY_QUERY_KEY, sessionId, limit],
+    queryFn: () => {
+      if (!sessionId) {
+        throw new Error('Session ID is not configured')
+      }
+      return fetchVideoHistory(sessionId, limit)
+    },
+    enabled: Boolean(sessionId),
     staleTime: STALE_TIME,
     refetchInterval: REFETCH_INTERVAL
   })

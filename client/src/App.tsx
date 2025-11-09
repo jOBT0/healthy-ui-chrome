@@ -1,62 +1,76 @@
-import Box from '@mui/material/Box'
-
-import { LeftMenu } from 'components/LeftMenu'
-import { routes } from 'routes'
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  Outlet
-} from 'react-router-dom'
-import Overview from 'components/views/Overview'
 import * as React from 'react'
-import TopBar from 'components/Topbar'
-import ExampleModule from 'components/views/ExampleModule'
+import DashboardIcon from '@mui/icons-material/Dashboard'
+import HistoryIcon from '@mui/icons-material/History'
+import BarChartIcon from '@mui/icons-material/BarChart'
+import SettingsIcon from '@mui/icons-material/Settings'
+import { Outlet } from 'react-router'
+import { ReactRouterAppProvider } from '@toolpad/core/react-router'
+import type { Navigation, Authentication } from '@toolpad/core/AppProvider'
+import SessionContext, { type Session } from 'SessionContext'
 
-const Layout = () => {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        minHeight: '100vh',
-        backgroundColor: 'background.default'
-      }}
-    >
-      <LeftMenu />
-      <TopBar />
+const NAVIGATION: Navigation = [
+  {
+    kind: 'header',
+    title: 'Main'
+  },
+  {
+    segment: 'overview',
+    title: 'Overview',
+    icon: <DashboardIcon />
+  },
+  {
+    segment: 'history',
+    title: 'History',
+    icon: <HistoryIcon />
+  },
+  {
+    segment: 'stats',
+    title: 'Statistics',
+    icon: <BarChartIcon />,
+  },
+  {
+    segment: 'settings',
+    title: 'Settings',
+    icon: <SettingsIcon />,
+  },
+]
 
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          pt: 2,
-          px: 3,
-          height: '100vh',
-          overflow: 'auto',
-          paddingTop: '120px'
-        }}
-      >
-        <Outlet />
-      </Box>
-    </Box>
-  )
+const BRANDING = {
+  title: 'Healthy UI'
+}
+
+const AUTHENTICATION: Authentication = {
+  signIn: async () => {},
+  signOut: async () => {}
 }
 
 export default function App() {
+  const [session, setSession] = React.useState<Session | null>({
+    user: {
+      name: 'Healthy User',
+      email: 'user@example.com'
+    }
+  })
+
+  const sessionContextValue = React.useMemo(
+    () => ({
+      session,
+      setSession,
+      loading: false
+    }),
+    [session]
+  )
+
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Overview />} />
-
-          <Route path={routes.overview.slice(1)} element={<Overview />} />
-
-          <Route path={routes.example.slice(1)} element={<ExampleModule />} />
-
-          <Route path="*" element={<Navigate to={routes.overview} replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <ReactRouterAppProvider
+      navigation={NAVIGATION}
+      branding={BRANDING}
+      session={session}
+      authentication={AUTHENTICATION}
+    >
+      <SessionContext.Provider value={sessionContextValue}>
+        <Outlet />
+      </SessionContext.Provider>
+    </ReactRouterAppProvider>
   )
 }

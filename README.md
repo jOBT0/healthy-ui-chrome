@@ -57,6 +57,28 @@ However detailed documentation is still @todo
 An overview of the frontend can be found above in the [architecture overview wiki page](https://gitlab.cs.mcgill.ca/jvybihal/healthu-ui-chrome/-/wikis/Technical/High-Level-Architecture)
 However detailed documentation is still @todo
 
+### Chrome extension → Backend workflow
+
+The current Chrome extension bundle (`client/` → `extension/`) runs a React control panel alongside a service worker (`extension/background.js`) and a content script (`extension/contentScript.js`). Together they maintain a persistent session identifier and synchronise viewing activity with the Flask backend (`backend/app.py`):
+
+- **Session bootstrap**
+  - On install/startup the background worker calls `ensureSessionId()`.
+  - A UUID (without dashes) is generated and checked for collisions by calling `GET /api/video_log/<session_id>`.
+  - If the identifier is unused it is registered immediately via `POST /api/session { "session_id": "<uuid>" }` and stored in `chrome.storage.local` under `sessionId`.
+  - The same helper is used by popup pages when they need the active session.
+
+- **Video logging**
+  - The content script watches YouTube SPA events (`history.pushState`, `yt-navigate-finish`, `popstate`, timed polling) and canonicalises the active video URL (supports `/watch` and `/shorts/<id>`).
+  - When the URL changes it sends a `YOUTUBE_VIDEO_NAVIGATION` message to the background worker; transient “extension context invalidated” errors (seen on Shorts swipes) are handled and retried safely.
+  - The background worker deduplicates against the last stored URL (`chrome.storage.local` key `lastLoggedUrl`) and, when a new video is found, posts `POST /api/video_log { "session_id": "<uuid>", "youtube_url": "<canonical>", "timestamp": "<ISO8601 optional>" }`.
+
+- **Popup data fetching**
+  - `client/src/queries/queries.ts` wraps the backend APIs used in the popup: `GET /api/video_log/<session_id>` for history, `GET /api/user/<session_id>/video_count` for the total.
+  - React Query hooks (`useVideoHistory`, `useVideoCount`) coordinate fetching and cache invalidation.
+  - Session-aware components (e.g. `AccountView`, `HistoryView`) retrieve the session ID from `chrome.storage.local` with `getStoredSessionId()` before performing requests.
+
+This flow lets the extension maintain a persistent session-per-install, log unique video views, and surface the activity inside the popup UI without requiring user interaction.
+
 ### Research Objects
 
 TBD
@@ -79,5 +101,3 @@ https://gitlab.cs.mcgill.ca/jvybihal/healthu-ui-chrome/-/issues
 - Designing the new GUI and defining the research object API signatures
 
 - TBD
-
-
