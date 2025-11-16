@@ -1,4 +1,9 @@
 from flask import Flask, jsonify, request
+from dotenv import load_dotenv
+import os
+
+# Load environment variables from .env file
+load_dotenv()
 
 from app_domain.user import store_session_id
 from app_domain.video_log import (
@@ -6,6 +11,9 @@ from app_domain.video_log import (
     list_video_logs,
     count_video_logs
 )
+from adaptors.external_api.factcheck import fetch_claims
+from adaptors.external_api.youtube import fetch_details, fetch_relevant_transcript
+from services.keyword_extraction import extract_video_id, extract_claims
 
 app = Flask(__name__)
 
@@ -45,6 +53,7 @@ def index():
         "endpoints": [
             "/healthz",
             "/api/youtube?ids=<ids>",
+            "/api/youtube/factcheck?video_id=<video_id>",
             "/api/news?queries=climate,health",
             "/api/factcheck?queries=global%20warming",
         ],
@@ -61,6 +70,96 @@ def api_youtube():
         {"id": "dQw4w9WgXcQ", "title": "Sample Video", "statistics": {"viewCount": "12345"}}
     ]})
 
+@app.get("/api/youtube/factcheck")
+def api_youtube_factcheck():
+    """
+    Fact-check a YouTube video by extracting keywords and searching fact-check databases.
+    
+    Query parameters:
+    - video_id or url: YouTube video ID or full URL
+        Examples:
+        - ?video_id=dQw4w9WgXcQ
+        - ?url=https://www.youtube.com/watch?v=dQw4w9WgXcQ
+    """
+    video_id_or_url = request.args.get("video_id") or request.args.get("url") or request.args.get("id")
+    
+    if not video_id_or_url:
+        return jsonify({
+            "error": "video_id, url, or id parameter is required",
+            "example": "/api/youtube/factcheck?video_id=dQw4w9WgXcQ"
+        }), 400
+    
+    try:
+        # Extract video ID from URL if needed
+        video_id = extract_video_id(video_id_or_url)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    
+    try:
+        # Fetch video details from YouTube API
+        video_data = fetch_details([video_id])
+        
+        if not video_data.get("videos") or len(video_data["videos"]) == 0:
+            return jsonify({
+                "error": "Video not found",
+                "video_id": video_id
+            }), 404
+        
+        video = video_data["videos"][0]
+        snippet = video.get("snippet", {})
+        title = snippet.get("title", "")
+        description = snippet.get("description", "")
+        
+        # Try to get transcript for better claim extraction
+        transcript_text = ""
+        try:
+            transcript_data = fetch_relevant_transcript([video_id])
+            if video_id in transcript_data and "error" not in transcript_data[video_id]:
+                # Extract text from transcript entries
+                transcript_entries = transcript_data[video_id]
+                if isinstance(transcript_entries, list):
+                    transcript_text = " ".join([entry.get("text", "") for entry in transcript_entries])
+        except Exception as e:
+            # Transcript not available, continue without it
+            pass
+        
+        # Extract claims (phrases/sentences) instead of just keywords
+        claims = extract_claims(title, description, transcript_text, max_claims=5)
+        
+        if not claims:
+            return jsonify({
+                "video_id": video_id,
+                "title": title,
+                "claims": [],
+                "fact_checks": {},
+                "message": "No claims extracted from video"
+            })
+        
+        # Fact-check the actual claims/phrases
+        fact_check_results = fetch_claims(claims)
+        
+        return jsonify({
+            "video_id": video_id,
+            "title": title,
+            "description_preview": description[:200] + "..." if len(description) > 200 else description,
+            "claims": claims,
+            "fact_checks": fact_check_results,
+            "transcript_used": bool(transcript_text)
+        })
+        
+    except RuntimeError as e:
+        # API key missing
+        return jsonify({
+            "error": "YouTube API not configured",
+            "message": str(e),
+            "hint": "Set GOOGLE_API_KEY environment variable"
+        }), 503
+    except Exception as e:
+        return jsonify({
+            "error": "Failed to fact-check video",
+            "details": str(e)
+        }), 500
+
 @app.get("/api/news")
 def api_news():
     queries = request.args.get("queries", "")
@@ -74,9 +173,26 @@ def api_news():
 @app.get("/api/factcheck")
 def api_factcheck():
     queries = request.args.get("queries", "")
-    qs = [q for q in queries.split(",") if q] if queries else []
-    base = {"global warming": [{"text": "Sample fact-check claim", "publisher": "Example.org"}]}
-    return jsonify({q: base.get(q, []) for q in qs} if qs else base)
+    qs = [q.strip() for q in queries.split(",") if q.strip()] if queries else []
+    
+    if not qs:
+        return jsonify({"error": "At least one query is required. Use ?queries=query1,query2"}), 400
+    
+    try:
+        results = fetch_claims(qs)
+        return jsonify(results)
+    except RuntimeError as e:
+        # API key missing
+        return jsonify({
+            "error": "Fact-check API not configured",
+            "message": str(e),
+            "hint": "Set GOOGLE_API_KEY environment variable to enable fact-checking"
+        }), 503
+    except Exception as e:
+        return jsonify({
+            "error": "Failed to fetch fact-checks",
+            "details": str(e)
+        }), 500
 
 
 @app.post("/api/session")
