@@ -12,6 +12,7 @@ import App from './App'
 import Layout from 'layouts/DashboardLayout'
 import OverviewPage from 'pages/overview'
 import HistoryPage from 'pages/history'
+import FactCheckPage from 'pages/factcheck'
 import NotFoundPage from 'pages/not-found'
 import ErrorPage from 'pages/error'
 import theme from './theme'
@@ -83,6 +84,10 @@ const routes = [
           {
             path: 'settings',
             Component: Settings,
+          },
+          {
+            path: 'factcheck',
+            Component: FactCheckPage,
           },
           {
             path: '*',

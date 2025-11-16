@@ -3,6 +3,7 @@ import DashboardIcon from '@mui/icons-material/Dashboard'
 import HistoryIcon from '@mui/icons-material/History'
 import BarChartIcon from '@mui/icons-material/BarChart'
 import SettingsIcon from '@mui/icons-material/Settings'
+import FactCheckIcon from '@mui/icons-material/FactCheck'
 import { Outlet } from 'react-router'
 import { ReactRouterAppProvider } from '@toolpad/core/react-router'
 import type { Navigation, Authentication } from '@toolpad/core/AppProvider'
@@ -32,6 +33,11 @@ const NAVIGATION: Navigation = [
     segment: 'settings',
     title: 'Settings',
     icon: <SettingsIcon />,
+  },
+  {
+    segment: 'factcheck',
+    title: 'Fact-Check',
+    icon: <FactCheckIcon />,
   },
 ]
 

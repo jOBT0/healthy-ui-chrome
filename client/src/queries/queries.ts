@@ -57,3 +57,44 @@ export async function fetchVideoHistory(
   )
   return data
 }
+
+export interface FactCheckResponse {
+  video_id: string
+  title: string
+  description_preview?: string
+  claims: string[]
+  fact_checks: Record<string, Array<{
+    text: string
+    claimDate?: string
+    claimant?: string
+    claimReview: Array<{
+      languageCode: string
+      publisher: {
+        name: string
+        site: string
+      }
+      textualRating: string
+      title: string
+      url: string
+      reviewDate?: string
+    }>
+  }>>
+  transcript_used?: boolean
+  message?: string
+}
+
+export async function fetchFactCheck(
+  videoIdOrUrl: string
+): Promise<FactCheckResponse> {
+  const params = new URLSearchParams()
+  if (videoIdOrUrl.startsWith('http')) {
+    params.set('url', videoIdOrUrl)
+  } else {
+    params.set('video_id', videoIdOrUrl)
+  }
+  const { data } = await axios.get<FactCheckResponse>(
+    `${api_path}/youtube/factcheck`,
+    { params }
+  )
+  return data
+}

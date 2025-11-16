@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import {
   fetchAccountSnapshot,
   fetchVideoCount,
-  fetchVideoHistory
+  fetchVideoHistory,
+  fetchFactCheck
 } from 'queries/queries'
 
 const STALE_TIME = 60_000
@@ -54,5 +55,22 @@ export function useVideoHistory(sessionId: string | undefined, limit = 50) {
     enabled: Boolean(sessionId),
     staleTime: STALE_TIME,
     refetchInterval: REFETCH_INTERVAL
+  })
+}
+
+const FACT_CHECK_QUERY_KEY = 'fact_check'
+
+export function useFactCheck(videoIdOrUrl: string | undefined) {
+  return useQuery({
+    queryKey: [FACT_CHECK_QUERY_KEY, videoIdOrUrl],
+    queryFn: () => {
+      if (!videoIdOrUrl) {
+        throw new Error('Video ID or URL is required')
+      }
+      return fetchFactCheck(videoIdOrUrl)
+    },
+    enabled: Boolean(videoIdOrUrl),
+    staleTime: STALE_TIME,
+    refetchInterval: false // Don't auto-refetch fact-checks
   })
 }
