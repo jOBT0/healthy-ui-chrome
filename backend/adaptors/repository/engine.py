@@ -10,12 +10,13 @@ import os
 
 def postgresql_connection_string() -> str:
     host = os.getenv("POSTGRESQL_HOST", 'localhost')
+    port = os.getenv("POSTGRESQL_PORT", '5432')
 
     user = os.getenv("POSTGRESQL_USER", 'myuser')
     password = os.getenv("POSTGRESQL_PASSWORD", 'mypassword')
     db = os.getenv("POSTGRESQL_DB", 'mydb')
 
-    connection_string = f"postgresql+psycopg://{user}:{password}@{host}/{db}"
+    connection_string = f"postgresql+psycopg://{user}:{password}@{host}:{port}/{db}"
     return connection_string
 
 DATABASE_URL = postgresql_connection_string()
