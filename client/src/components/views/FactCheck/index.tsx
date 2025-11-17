@@ -75,6 +75,43 @@ const ratingColors: Record<string, string> = {
   'Unproven': '#adb5bd',
 }
 
+const ratingScores: Record<string, number> = {
+  'True': 1,
+  'Mostly True': 0.75,
+  'Needs Context': 0.6,
+  'Exaggerated': 0.5,
+  'Unproven': 0.5,
+  'Misleading': 0.25,
+  'Mostly False': 0.1,
+  'False': 0,
+}
+
+function computeVideoScore(factCheckData: any): number | null {
+  const factChecksObj = factCheckData.fact_checks || {}
+
+  const scores: number[] = []
+
+  Object.values(factChecksObj).forEach((checks) => {
+    if (!Array.isArray(checks)) return
+
+    checks.forEach((check: any) => {
+      const textualRating = check?.claimReview?.[0]?.textualRating
+      if (!textualRating) return
+
+      const score = ratingScores[textualRating] ?? 0.5
+      scores.push(score)
+    })
+  })
+
+  if (scores.length === 0) {
+    return null
+  }
+
+  const total = scores.reduce((sum, s) => sum + s, 0)
+  return total / scores.length // 0–1
+}
+
+
 export default function FactCheckView() {
   const [videoIdOrUrl, setVideoIdOrUrl] = useState<string | undefined>(undefined)
   const [loadingVideo, setLoadingVideo] = useState(true)
@@ -169,8 +206,71 @@ export default function FactCheckView() {
     ([_, checks]) => Array.isArray(checks) && checks.length > 0
   )
 
+  const videoScore = computeVideoScore(factCheckData) // 0–1 or null
+
+  let scoreLabel = 'Unverified'
+  let scoreColor: 'success' | 'warning' | 'error' = 'warning'
+
+  if (videoScore !== null) {
+    if (videoScore >= 0.7) {
+      scoreLabel = 'Mostly reliable'
+      scoreColor = 'success'
+    } else if (videoScore <= 0.4) {
+      scoreLabel = 'Potentially misleading'
+      scoreColor = 'error'
+    } else {
+      scoreLabel = 'Mixed / uncertain'
+      scoreColor = 'warning'
+    }
+  }
+
+
   return (
     <Stack spacing={2}>
+      {videoScore !== null && (
+        <Card>
+          <CardContent>
+            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+              Video reliability
+            </Typography>
+            <Box display="flex" justifyContent="space-between" alignItems="baseline">
+              <Typography variant="h4" component="div">
+                {Math.round(videoScore * 100)}%
+              </Typography>
+              <Chip label={scoreLabel} color={scoreColor} size="small" />
+            </Box>
+            <Box
+              mt={2}
+              sx={{
+                width: '100%',
+                height: 8,
+                borderRadius: 999,
+                backgroundColor: 'grey.800',
+                overflow: 'hidden',
+              }}
+            >
+              <Box
+                sx={{
+                  width: `${Math.round(videoScore * 100)}%`,
+                  height: '100%',
+                  borderRadius: 999,
+                  backgroundColor:
+                    scoreColor === 'success'
+                      ? 'success.main'
+                      : scoreColor === 'error'
+                      ? 'error.main'
+                      : 'warning.main',
+                }}
+              />
+            </Box>
+            <Typography variant="body2" color="text.secondary" mt={1.5}>
+              Based on <strong>{totalChecks}</strong> fact-check
+              {totalChecks === 1 ? '' : 's'} from verified sources.
+            </Typography>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardContent>
           <Typography variant="h6" gutterBottom>
@@ -215,7 +315,7 @@ export default function FactCheckView() {
                           sx={{
                             backgroundColor: ratingColor,
                             color: 'white',
-                            fontWeight: 'bold'
+                            fontWeight: 'bold',
                           }}
                           size="small"
                         />
@@ -236,7 +336,8 @@ export default function FactCheckView() {
                         )}
                         {check.claimDate && (
                           <Typography variant="body2" color="text.secondary">
-                            <strong>Date:</strong> {new Date(check.claimDate).toLocaleDateString()}
+                            <strong>Date:</strong>{' '}
+                            {new Date(check.claimDate).toLocaleDateString()}
                           </Typography>
                         )}
                         <Typography variant="body2">
@@ -261,5 +362,6 @@ export default function FactCheckView() {
       ))}
     </Stack>
   )
+
 }
 
