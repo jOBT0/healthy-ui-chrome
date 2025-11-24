@@ -89,11 +89,26 @@ export default function LoginDialog({
   };
 
   return (
-    <Dialog open={open} onClose={onClose}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="xs"
+      fullWidth
+      PaperProps={{
+        sx: {
+          width: 400,
+          maxWidth: "100%",
+        },
+      }}
+    >
       <DialogTitle>{isRegister ? "Register" : "Sign In"}</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} sx={{ mt: 1, minWidth: "300px" }}>
 
+      <DialogContent
+        sx={{
+          overflow: "hidden",
+        }}
+      >
+        <Stack spacing={2} sx={{ mt: 1, width: "100%" }}>
           <TextField
             label="Email"
             value={email}
@@ -108,7 +123,17 @@ export default function LoginDialog({
             onChange={(e) => setPassword(e.target.value)}
           />
 
-          {error && <Alert severity="error">{error}</Alert>}
+          {error && (
+            <Alert
+              severity="error"
+              sx={{
+                whiteSpace: "normal",
+                wordBreak: "break-word",
+              }}
+            >
+              {error}
+            </Alert>
+          )}
 
           <Stack direction="row" spacing={2}>
             <Button
