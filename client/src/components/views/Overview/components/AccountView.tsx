@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { isLoggedIn } from 'utils/extensionAuth'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
@@ -8,41 +9,29 @@ import Typography from '@mui/material/Typography'
 
 import { useVideoCount } from 'queries/queriesHooks'
 import useAsyncRender from 'hooks/useAsyncRender'
-import { getStoredSessionId } from 'utils/extensionSession'
-
-const isExtensionBuild = import.meta.env.MODE === 'extension'
 
 export default function AccountView() {
-  const [sessionId, setSessionId] = useState<string | undefined>(undefined)
+  const [loggedIn, setLoggedIn] = useState<boolean | null>(null)
 
   useEffect(() => {
-    if (!isExtensionBuild) {
-      return
-    }
-
-    let cancelled = false
-
-    getStoredSessionId().then((resolved) => {
-      if (!cancelled) {
-        setSessionId(resolved)
-      }
-    })
-
-    return () => {
-      cancelled = true
-    }
+    isLoggedIn().then(setLoggedIn)
   }, [])
 
-  const {
-    data,
-    isLoading,
-    error,
-    refetch,
-    isFetching
-  } = useVideoCount(isExtensionBuild ? sessionId : undefined)
+  const { data, isLoading, error, refetch, isFetching } = useVideoCount()
+
+  if (loggedIn === null) return null
+
+  if (loggedIn === false) {
+    return (
+      <Card variant="outlined">
+        <CardContent>
+          <Typography>Please sign in to view your overview.</Typography>
+        </CardContent>
+      </Card>
+    )
+  }
 
   const readyCount = data?.count ?? 0
-  const readySession = data?.session_id ?? sessionId ?? 'Unknown session'
 
   return useAsyncRender(
     isLoading,
@@ -54,9 +43,6 @@ export default function AccountView() {
           <Stack spacing={1}>
             <Typography variant="h6" color="text.secondary">
               Session
-            </Typography>
-            <Typography variant="subtitle1" sx={{ wordBreak: 'break-word' }}>
-              {readySession}
             </Typography>
             <Typography variant="h4" sx={{ mt: 2 }}>
               {readyCount}

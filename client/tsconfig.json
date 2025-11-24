@@ -11,6 +11,7 @@
     "module": "ESNext",
     /* Linting */
     "strict": true,
+    "types": ["chrome"],
     "noUnusedLocals": false,
     "noUnusedParameters": true,
 //    "erasableSyntaxOnly": true,

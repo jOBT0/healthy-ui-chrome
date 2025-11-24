@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { isLoggedIn } from 'utils/extensionAuth'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Stack from '@mui/material/Stack'
@@ -107,33 +108,21 @@ function buildSections(entries: VideoLogEntry[]): HistorySection[] {
 }
 
 export default function HistoryView() {
-  const [sessionId, setSessionId] = useState<string | undefined>(undefined)
-
-  useEffect(() => {
-    if (!isExtensionBuild) {
-      return
-    }
-
-    let cancelled = false
-
-    getStoredSessionId().then((resolved) => {
-      if (!cancelled) {
-        setSessionId(resolved)
-      }
-    })
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
+  const [loggedIn, setLoggedIn] = useState<boolean | null>(null)
   const {
     data,
     isLoading,
     error,
     refetch,
     isFetching
-  } = useVideoHistory(isExtensionBuild ? sessionId : undefined)
+  } = useVideoHistory(
+    loggedIn ? undefined : null
+  )
+
+  useEffect(() => {
+    if (!isExtensionBuild) return;
+    isLoggedIn().then(setLoggedIn);
+  }, []);
 
   if (!isExtensionBuild) {
     return (
@@ -147,19 +136,19 @@ export default function HistoryView() {
     )
   }
 
-  if (sessionId === undefined) {
+    if (loggedIn === false) {
     return (
       <Card variant="outlined">
         <CardContent>
-          <Typography variant="body1">Loading session information…</Typography>
+          <Typography>Please sign in to view history.</Typography>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   const historyData: VideoHistoryResponse =
     data ?? {
-      session_id: sessionId,
+      session_id: 'current-user',
       count: 0,
       youtube_urls: []
     }

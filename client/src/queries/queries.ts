@@ -1,4 +1,6 @@
-import axios from 'axios'
+import axios from "axios";
+import api from '../utils/axiosExtension';
+
 import {
   AccountRespDTO,
   VideoCountResponse,
@@ -34,26 +36,13 @@ export async function fetchAccountSnapshot(
   return data
 }
 
-export async function fetchVideoCount(
-  sessionId: string
-): Promise<VideoCountResponse> {
-  const { data } = await axios.get<VideoCountResponse>(
-    `${api_path}/user/${sessionId}/video_count`
-  )
-  return data
+export async function fetchVideoCount(): Promise<VideoCountResponse> {
+  const { data } = await api.get(`/user/video_count`);
+  return data;
 }
 
-export async function fetchVideoHistory(
-  sessionId: string,
-  limit = 50
-): Promise<VideoHistoryResponse> {
-  const params = new URLSearchParams()
-  if (limit) {
-    params.set('limit', String(limit))
-  }
-  const { data } = await axios.get<VideoHistoryResponse>(
-    `${api_path}/video_log/${sessionId}`,
-    { params }
-  )
-  return data
+export async function fetchVideoHistory(limit = 50): Promise<VideoHistoryResponse> {
+  const params = { limit: String(limit) };
+  const { data } = await api.get(`/video_log`, { params });
+  return data;
 }

@@ -3,40 +3,14 @@ const SESSION_KEY = 'sessionId'
 const LAST_LOGGED_KEY = 'lastLoggedUrl'
 
 async function ensureSessionId() {
-  const stored = await chrome.storage.local.get(SESSION_KEY)
+  const stored = await chrome.storage.local.get(SESSION_KEY);
   if (stored[SESSION_KEY]) {
-    return stored[SESSION_KEY]
+    return stored[SESSION_KEY];
   }
 
-  for (let attempt = 0; attempt < 5; attempt += 1) {
-    const candidate = crypto.randomUUID().replace(/-/g, '')
-    const exists = await checkSessionExists(candidate)
-    if (exists) {
-      continue
-    }
-
-    const registered = await registerSession(candidate)
-    if (registered) {
-      await chrome.storage.local.set({ [SESSION_KEY]: candidate })
-      return candidate
-    }
-  }
-
-  throw new Error('Unable to create unique session identifier')
-}
-
-async function checkSessionExists(sessionId) {
-  try {
-    const response = await fetch(`${BACKEND_BASE_URL}/api/video_log/${sessionId}`)
-    if (!response.ok) {
-      return false
-    }
-    const data = await response.json()
-    return Array.isArray(data.youtube_urls) && data.youtube_urls.length > 0
-  } catch (error) {
-    console.warn('Failed to verify session existence', error)
-    return false
-  }
+  const candidate = crypto.randomUUID().replace(/-/g, "");
+  await chrome.storage.local.set({ [SESSION_KEY]: candidate });
+  return candidate;
 }
 
 async function registerSession(sessionId) {
@@ -71,43 +45,37 @@ function isYouTubeUrl(url) {
 }
 
 async function logVideoView(canonicalUrl, timestamp) {
-  const sessionId = await ensureSessionId()
-  const stored = await chrome.storage.local.get(LAST_LOGGED_KEY)
-  const lastLogged = stored[LAST_LOGGED_KEY]
+  console.log("[BG] logVideoView called", { canonicalUrl, timestamp });
 
+  const stored = await chrome.storage.local.get(LAST_LOGGED_KEY);
+  const lastLogged = stored[LAST_LOGGED_KEY];
   if (lastLogged === canonicalUrl) {
-    return { logged: false, reason: 'duplicate' }
+    console.log("[BG] Skipping duplicate URL");
+    return { logged: false, reason: "duplicate" };
   }
 
-  const payload = {
-    session_id: sessionId,
-    youtube_url: canonicalUrl
-  }
-
+  const payload = { youtube_url: canonicalUrl };
   if (timestamp) {
-    payload.timestamp = timestamp
+    payload.timestamp = timestamp;
   }
 
-  const response = await fetch(`${BACKEND_BASE_URL}/api/video_log`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  })
+  const response = await apiRequest("POST", "/api/video_log", payload);
+
+  console.log("[BG] /api/video_log response", response.status);
 
   if (!response.ok) {
-    const errorText = await response.text()
-    throw new Error(`Video log failed: ${response.status} ${errorText}`)
+    const errorText = await response.text().catch(() => "");
+    console.warn(
+      "[BG] Video log failed:",
+      response.status,
+      errorText || "<no body>"
+    );
+    return { logged: false, status: response.status };
   }
 
-  await chrome.storage.local.set({ [LAST_LOGGED_KEY]: canonicalUrl })
-  return { logged: true }
+  await chrome.storage.local.set({ [LAST_LOGGED_KEY]: canonicalUrl });
+  return { logged: true };
 }
-
-chrome.runtime.onInstalled.addListener(() => {
-  ensureSessionId().catch((error) =>
-    console.error('Failed to initialise session on install', error)
-  )
-})
 
 chrome.runtime.onStartup.addListener(() => {
   ensureSessionId().catch((error) =>
@@ -136,54 +104,216 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
   })
 })
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type === 'YOUTUBE_VIDEO_NAVIGATION') {
-    ;(async () => {
-      try {
-        const result = await logVideoView(
-          message.payload?.url,
-          message.payload?.timestamp
-        )
-        sendResponse({ success: true, ...result })
-      } catch (error) {
-        console.error('Failed to log video view', error)
-        sendResponse({ success: false, error: error.message })
-      }
-    })()
-    return true
-  }
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  console.log("[BG] onMessage", msg.type, msg);
 
-  if (message?.type === 'REQUEST_SESSION_ID') {
-    ;(async () => {
-      try {
-        const sessionId = await ensureSessionId()
-        sendResponse({ success: true, sessionId })
-      } catch (error) {
-        sendResponse({ success: false, error: error.message })
-      }
-    })()
-    return true
-  }
-
-  if (message?.type === 'FETCH_HISTORY') {
-    ;(async () => {
-      try {
-        const sessionId = await ensureSessionId()
-        const response = await fetch(
-          `${BACKEND_BASE_URL}/api/video_log/${sessionId}`
-        )
-        if (!response.ok) {
-          throw new Error(`History request failed: ${response.status}`)
+  (async () => {
+    try {
+      switch (msg.type) {
+        // ===== YouTube logging =====
+        case "YOUTUBE_VIDEO_NAVIGATION": {
+          const { url, timestamp } = msg.payload || {};
+          console.log("[BG] YT navigation", url, timestamp);
+          const result = await logVideoView(url, timestamp);
+          sendResponse({ success: true, ...result });
+          break;
         }
-        const history = await response.json()
-        sendResponse({ success: true, history })
-      } catch (error) {
-        console.error('Failed to fetch history', error)
-        sendResponse({ success: false, error: error.message })
+
+        case "REQUEST_SESSION_ID": {
+          // Still return a session id for the UI, even though backend
+          // no longer uses it.
+          const stored = await chrome.storage.local.get(SESSION_KEY);
+          let sessionId = stored[SESSION_KEY];
+          if (!sessionId) {
+            sessionId = crypto.randomUUID().replace(/-/g, "");
+            await chrome.storage.local.set({ [SESSION_KEY]: sessionId });
+          }
+          sendResponse({ success: true, sessionId });
+          break;
+        }
+
+        case "FETCH_HISTORY": {
+          console.log("[BG] FETCH_HISTORY");
+          const response = await apiRequest("GET", "/api/video_log");
+          console.log("[BG] /api/video_log GET status", response.status);
+          if (!response.ok) {
+            const text = await response.text().catch(() => "");
+            throw new Error(
+              `History request failed: ${response.status} ${text}`
+            );
+          }
+          const history = await response.json();
+          sendResponse({ success: true, history });
+          break;
+        }
+
+        // ===== Auth / generic API =====
+        case "REGISTER": {
+          const res = await fetch(`${BACKEND_BASE_URL}/api/auth/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: msg.email, password: msg.password }),
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            await chrome.storage.local.set({
+              logged_in: true,
+              user_email: msg.email,
+            });
+          }
+          sendResponse({ ok: res.ok, status: res.status, data });
+          break;
+        }
+
+        case "LOGIN": {
+          const result = await login(msg.email, msg.password);
+
+          await chrome.storage.local.set({
+            logged_in: true,
+            user_email: result.email,
+          });
+
+          sendResponse({ ok: true, data: result });
+          break;
+        }
+
+        case "LOGOUT": {
+          await logout();
+          sendResponse({ ok: true });
+          break;
+        }
+
+        case "API_REQUEST": {
+          const response = await apiRequest(msg.method, msg.endpoint, msg.body);
+          const json = await response.json().catch(() => null);
+          sendResponse({
+            ok: response.ok,
+            status: response.status,
+            data: json,
+          });
+          break;
+        }
+
+        default: {
+          console.log("[BG] Unknown message type", msg.type);
+          sendResponse({ ok: false, error: "Unknown message type" });
+        }
       }
-    })()
-    return true
+    } catch (err) {
+      console.error("[BG] Error handling message", msg.type, err);
+      sendResponse({ ok: false, error: String(err?.message || err) });
+    }
+  })();
+
+  // Important: keep this so async sendResponse works
+  return true;
+});
+
+// Token helpers
+
+async function getTokens() {
+  return new Promise(resolve => {
+    chrome.storage.local.get(["access_token", "refresh_token"], resolve);
+  });
+}
+
+async function setTokens(access, refresh) {
+  return new Promise(resolve => {
+    chrome.storage.local.set(
+      { access_token: access, refresh_token: refresh },
+      resolve
+    );
+  });
+}
+
+async function clearTokens() {
+  return new Promise(resolve => {
+    chrome.storage.local.remove(["access_token", "refresh_token"], resolve);
+  });
+}
+
+// Login
+
+async function login(email, password) {
+  const res = await fetch(`${BACKEND_BASE_URL}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password })
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Login failed");
   }
 
-  return false
-})
+  const data = await res.json();
+  await setTokens(data.access_token, data.refresh_token);
+
+  await chrome.storage.local.set({
+    logged_in: true,
+    user_email: email,
+  });
+
+  return data;  // contains: access, refresh, user_id
+}
+
+// Refresh tokens
+
+async function refreshTokens() {
+  const { refresh_token } = await getTokens();
+
+  if (!refresh_token) return null;
+
+  const res = await fetch(`${BACKEND_BASE_URL}/api/auth/refresh`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token })
+  });
+
+  if (!res.ok) {
+    await clearTokens();
+    return null;
+  }
+
+  const data = await res.json();
+  await setTokens(data.access_token, refresh_token);
+
+  return data.access_token;
+}
+
+// API request wrapper
+
+async function apiRequest(method, endpoint, body = null) {
+  let { access_token } = await getTokens();
+
+  async function doRequest() {
+    return fetch(`${BACKEND_BASE_URL}${endpoint}`, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": access_token ? `Bearer ${access_token}` : undefined,
+      },
+      body: body ? JSON.stringify(body) : null
+    });
+  }
+
+  let res = await doRequest();
+
+  // If 401 and we have a refresh token then attempt refresh
+  if (res.status === 401) {
+    access_token = await refreshTokens();
+    if (!access_token) return res; // refresh failed then user logged out
+    res = await doRequest();
+  }
+
+  return res;
+}
+
+// Logout
+
+async function logout() {
+  await clearTokens();
+
+  await chrome.storage.local.remove(["logged_in", "user_email"]);
+}

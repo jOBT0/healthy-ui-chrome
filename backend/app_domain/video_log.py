@@ -13,10 +13,6 @@ def _utc_iso(dt: datetime | None = None) -> str:
     return when.astimezone(timezone.utc).isoformat()
 
 
-def _is_valid_session(session_id: str) -> bool:
-    return isinstance(session_id, str) and session_id.isalnum()
-
-
 def _is_valid_url(url: str) -> bool:
     return isinstance(url, str) and url.startswith(("http://", "https://"))
 
@@ -36,12 +32,12 @@ def _normalize_timestamp(timestamp: datetime | str | None) -> str:
 
 def create_video_log_entry(
     *,
-    session_id: str,
+    user_id: str,
     youtube_url: str,
     timestamp: datetime | str | None = None,
 ) -> VideoLog:
-    if not _is_valid_session(session_id):
-        raise ValueError("session_id must be a non-empty alphanumeric string")
+    if not isinstance(user_id, str):
+        raise ValueError("user_id must be a non-empty string")
 
     if not _is_valid_url(youtube_url):
         raise ValueError("youtube_url must be an HTTP(S) URL")
@@ -49,26 +45,25 @@ def create_video_log_entry(
     ts_value = _normalize_timestamp(timestamp)
 
     with SessionLocal() as session:
-        if session.get(User, session_id) is None:
-            raise ValueError("session_id not found")
+        if session.get(User, user_id) is None:
+            raise ValueError("user_id not found")
 
         dao = VideoLogDAO(session)
-        return dao.create(session_id=session_id, youtube_url=youtube_url, timestamp=ts_value)
+        return dao.create(
+            user_id=user_id,
+            youtube_url=youtube_url,
+            timestamp=ts_value,
+        )
 
 
-def list_video_logs(session_id: str, limit: int | None = None) -> list[VideoLog]:
-    if not _is_valid_session(session_id):
-        raise ValueError("session_id must be a non-empty alphanumeric string")
-
+def list_video_logs(user_id: str, limit: int | None = None) -> list[VideoLog]:
     with SessionLocal() as session:
         dao = VideoLogDAO(session)
-        return dao.list_for_session(session_id, limit=limit)
+        return dao.list_for_user(user_id, limit=limit)
 
 
-def count_video_logs(session_id: str) -> int:
-    if not _is_valid_session(session_id):
-        raise ValueError("session_id must be a non-empty alphanumeric string")
-
+def count_video_logs(user_id: str) -> int:
     with SessionLocal() as session:
         dao = VideoLogDAO(session)
-        return dao.count_for_session(session_id)
+        return dao.count_for_user(user_id)
+
