@@ -27,32 +27,20 @@ export function useAccountSnapshot(ibAccountId: string | undefined) {
 const VIDEO_COUNT_QUERY_KEY = 'video_count'
 const VIDEO_HISTORY_QUERY_KEY = 'video_history'
 
-export function useVideoCount(sessionId: string | undefined) {
+export function useVideoCount() {
   return useQuery({
-    queryKey: [VIDEO_COUNT_QUERY_KEY, sessionId],
-    queryFn: () => {
-      if (!sessionId) {
-        throw new Error('Session ID is not configured')
-      }
-      return fetchVideoCount(sessionId)
-    },
-    enabled: Boolean(sessionId),
+    queryKey: ['video_count'],
+    queryFn: () => fetchVideoCount(),
     staleTime: STALE_TIME,
     refetchInterval: REFETCH_INTERVAL
-  })
+  });
 }
 
-export function useVideoHistory(sessionId: string | undefined, limit = 50) {
+export function useVideoHistory(limit = 50) {
   return useQuery({
-    queryKey: [VIDEO_HISTORY_QUERY_KEY, sessionId, limit],
-    queryFn: () => {
-      if (!sessionId) {
-        throw new Error('Session ID is not configured')
-      }
-      return fetchVideoHistory(sessionId, limit)
-    },
-    enabled: Boolean(sessionId),
+    queryKey: ['video_history', limit],
+    queryFn: () => fetchVideoHistory(limit),
     staleTime: STALE_TIME,
     refetchInterval: REFETCH_INTERVAL
-  })
+  });
 }
