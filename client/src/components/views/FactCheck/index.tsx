@@ -209,7 +209,7 @@ export default function FactCheckView() {
   const videoScore = computeVideoScore(factCheckData) // 0–1 or null
 
   let scoreLabel = 'Unverified'
-  let scoreColor: 'success' | 'warning' | 'error' = 'warning'
+  let scoreColor: 'success' | 'warning' | 'error'
 
   if (videoScore !== null) {
     if (videoScore >= 0.7) {
@@ -223,7 +223,7 @@ export default function FactCheckView() {
       scoreColor = 'warning'
     }
   }
-
+  chrome.storage.local.set({ scoreColor }) // needed for flag icon UI
 
   return (
     <Stack spacing={2}>

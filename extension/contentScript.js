@@ -2,6 +2,9 @@ const CHECK_INTERVAL_MS = 2000
 let lastDispatchedUrl = null
 let navigationObserverAttached = false
 
+// ------------------------------------------------------------
+// ---------- VERIFY YOUTUBE URL ------------------------------
+
 function isTopFrame() {
   try {
     return window === window.top
@@ -114,7 +117,8 @@ function dispatchVideoIfChanged(trigger) {
 }
 
 function handleNavigationEvent(eventName) {
-  dispatchVideoIfChanged(eventName)
+  dispatchVideoIfChanged(eventName);
+  injectFlag();
 }
 
 function instrumentHistoryMethod(method) {
@@ -164,6 +168,43 @@ function initialise() {
   attachNavigationListeners()
   chrome.runtime.onMessage.addListener(handleRuntimeMessage)
   dispatchVideoIfChanged('initial')
+  injectFlag()
 }
+
+// ------------------------------------------------------------
+// ---------- FLAGGING UI -------------------------------------
+
+function getVideoTitle() {
+  return new Promise((resolve) => {
+    const findTitle = () => {
+      const titleNode = document.querySelector('#title h1 yt-formatted-string');
+      if (titleNode) resolve(titleNode);
+      else requestAnimationFrame(findTitle);
+      // TODO: implement timeout to prevent infinite loop?
+    };
+    findTitle();
+  });
+}
+
+async function injectFlag() {
+  chrome.storage.local.get(['scoreColor'], async (result) => {
+    console.log(result.scoreColor);
+    if (!result.scoreColor) return; // No icon if no claims
+
+    const titleElement = await getVideoTitle();
+    if (titleElement.querySelector('.flag-icon')) return; // Avoid double injection
+
+    const flagElement = document.createElement('span');
+    flagElement.className = 'flag-icon';
+    flagElement.textContent = '🚩'; // TODO: change to mui/material icon
+    flagElement.style.marginLeft = '8px';
+    flagElement.style.cursor = 'pointer';
+
+    titleElement.appendChild(flagElement);
+  });
+}
+
+// ------------------------------------------------------------
+// ---------- FUNCTION CALLS ----------------------------------
 
 initialise()
