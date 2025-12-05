@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { isLoggedIn } from 'utils/extensionAuth'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Button from '@mui/material/Button'
-import CircularProgress from '@mui/material/CircularProgress'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 
@@ -12,12 +11,25 @@ import useAsyncRender from 'hooks/useAsyncRender'
 
 export default function AccountView() {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null)
+  const queryClient = useQueryClient()
 
   useEffect(() => {
     isLoggedIn().then(setLoggedIn)
   }, [])
 
-  const { data, isLoading, error, refetch, isFetching } = useVideoCount()
+  useEffect(() => {
+    const handler = (message: any) => {
+      if (message?.type === 'VIDEO_LOGGED') {
+        queryClient.invalidateQueries({ queryKey: ['video_count'] })
+      }
+    }
+    chrome.runtime.onMessage.addListener(handler)
+    return () => {
+      chrome.runtime.onMessage.removeListener(handler)
+    }
+  }, [queryClient])
+
+  const { data, isLoading, error } = useVideoCount({ enabled: loggedIn === true })
 
   if (loggedIn === null) return null
 
@@ -47,25 +59,12 @@ export default function AccountView() {
             <Typography variant="h4" sx={{ mt: 2 }}>
               {readyCount}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Videos watched
-            </Typography>
-            <Button
-              variant="outlined"
-              size="small"
-              onClick={() => refetch()}
-              disabled={isFetching}
-              sx={{ alignSelf: 'flex-start', mt: 2 }}
-            >
-              {isFetching ? (
-                <CircularProgress size={16} sx={{ mr: 1 }} />
-              ) : (
-                'Refresh'
-              )}
-            </Button>
-          </Stack>
-        </CardContent>
-      </Card>
+          <Typography variant="body2" color="text.secondary">
+            Videos watched
+          </Typography>
+        </Stack>
+      </CardContent>
+    </Card>
     )
   )
 }
