@@ -1,6 +1,11 @@
-const CHECK_INTERVAL_MS = 2000
+// Detect YouTube navigation (including Shorts swipes) promptly while avoiding spam
+const CHECK_INTERVAL_MS = 500
+const HREF_CHECK_INTERVAL_MS = 200
+
 let lastDispatchedUrl = null
 let navigationObserverAttached = false
+let hrefWatcherId = null
+let hrefMutationObserver = null
 
 function isTopFrame() {
   try {
@@ -79,24 +84,46 @@ function dispatchVideoIfChanged(trigger) {
       }
     }
 
-    lastDispatchedUrl = canonical
+    // Only mark as dispatched if the background script accepts the navigation.
+    const markDispatched = () => {
+      lastDispatchedUrl = canonical
+    }
+    const resetDispatched = () => {
+      lastDispatchedUrl = null
+    }
 
     const handleLastError = (error) => {
       if (!error) {
+        markDispatched()
         return
       }
       if (
         error.message &&
         error.message.includes('Extension context invalidated')
       ) {
-        lastDispatchedUrl = null
+        resetDispatched()
         return
       }
       console.warn('Failed to notify background script', error)
+      resetDispatched()
     }
 
-    const maybePromise = chrome.runtime.sendMessage(message, () => {
+    const maybePromise = chrome.runtime.sendMessage(message, (response) => {
       handleLastError(chrome.runtime.lastError)
+      if (!response) {
+        resetDispatched()
+        return
+      }
+      if (response.logged === false) {
+        // Only suppress retries for true duplicates; otherwise allow retry
+        if (response.reason === 'duplicate' || response.reason === 'in-flight' || response.reason === 'recent') {
+          markDispatched()
+        } else {
+          resetDispatched()
+        }
+        return
+      }
+      markDispatched()
     })
 
     if (maybePromise && typeof maybePromise.catch === 'function') {
@@ -139,6 +166,10 @@ function attachNavigationListeners() {
     handleNavigationEvent('yt-navigate-finish'),
     true
   )
+  window.addEventListener('yt-navigate-start', () =>
+    handleNavigationEvent('yt-navigate-start'),
+    true
+  )
   window.addEventListener('popstate', () =>
     handleNavigationEvent('popstate'),
     true
@@ -147,6 +178,29 @@ function attachNavigationListeners() {
     handleNavigationEvent('DOMContentLoaded'),
     { once: true }
   )
+
+  if (!hrefWatcherId) {
+    // Shorts swipes often update location.href without firing SPA events; watch the URL directly
+    let lastHref = window.location.href
+    hrefWatcherId = setInterval(() => {
+      if (window.location.href !== lastHref) {
+        lastHref = window.location.href
+        handleNavigationEvent('href-change')
+      }
+    }, HREF_CHECK_INTERVAL_MS)
+  }
+
+  if (!hrefMutationObserver && document?.body) {
+    let lastHref = window.location.href
+    hrefMutationObserver = new MutationObserver(() => {
+      const current = window.location.href
+      if (current !== lastHref) {
+        lastHref = current
+        handleNavigationEvent('mutation-observer')
+      }
+    })
+    hrefMutationObserver.observe(document.body, { childList: true, subtree: true })
+  }
 
   setInterval(() => dispatchVideoIfChanged('interval'), CHECK_INTERVAL_MS)
 }
