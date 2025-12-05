@@ -73,42 +73,46 @@ const ratingColors: Record<string, string> = {
   'Misleading': '#ffa94d',
   'Needs Context': '#ffd43b',
   'Unproven': '#adb5bd',
+  'mixture': '#ffa726',
+  'partly true': '#90caf9',
+  'mostly true': '#69db7c',
+  'true': '#51cf66',
 }
 
 const ratingScores: Record<string, number> = {
-  'True': 1,
-  'Mostly True': 0.75,
-  'Needs Context': 0.6,
-  'Exaggerated': 0.5,
-  'Unproven': 0.5,
-  'Misleading': 0.25,
-  'Mostly False': 0.1,
-  'False': 0,
+  'true': 1,
+  'mostly true': 0.75,
+  'partly true': 0.65,
+  'mixture': 0.6,
+  'needs context': 0.6,
+  'exaggerated': 0.5,
+  'unproven': 0.5,
+  'misleading': 0.25,
+  'mostly false': 0.1,
+  'false': 0,
 }
+
+const normalizeRating = (textualRating?: string) =>
+  (textualRating || 'Unproven').toLowerCase()
+
 
 function computeVideoScore(factCheckData: any): number | null {
   const factChecksObj = factCheckData.fact_checks || {}
-
   const scores: number[] = []
 
   Object.values(factChecksObj).forEach((checks) => {
     if (!Array.isArray(checks)) return
-
     checks.forEach((check: any) => {
-      const textualRating = check?.claimReview?.[0]?.textualRating
+      const textualRating = normalizeRating(check?.claimReview?.[0]?.textualRating)
       if (!textualRating) return
-
       const score = ratingScores[textualRating] ?? 0.5
       scores.push(score)
     })
   })
 
-  if (scores.length === 0) {
-    return null
-  }
-
+  if (scores.length === 0) return null
   const total = scores.reduce((sum, s) => sum + s, 0)
-  return total / scores.length // 0–1
+  return total / scores.length
 }
 
 
@@ -202,9 +206,9 @@ export default function FactCheckView() {
     )
   }
 
-  const claimsWithChecks = Object.entries(factCheckData.fact_checks || {}).filter(
-    ([_, checks]) => Array.isArray(checks) && checks.length > 0
-  )
+  const claimsWithChecks = Object.entries(factCheckData.fact_checks || {})
+  .filter(([_ , checks]) => Array.isArray(checks) && checks.length > 0)
+
 
   const videoScore = computeVideoScore(factCheckData) // 0–1 or null
 
@@ -296,66 +300,83 @@ export default function FactCheckView() {
       {claimsWithChecks.map(([claim, checks], claimIndex) => (
         <Card key={claimIndex}>
           <CardContent>
-            <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
-              Claim: "{claim.substring(0, 150)}{claim.length > 150 ? '...' : ''}"
-            </Typography>
+            <Box sx={{ mb: 1 }}>
+              <Typography variant="subtitle1" fontWeight="bold">
+                Claim: "{claim.substring(0, 150)}{claim.length > 150 ? '...' : ''}"
+              </Typography>
+            </Box>
+
             <Stack spacing={2}>
-              {checks.map((check, checkIndex) => {
-                const review = check.claimReview?.[0]
-                if (!review) return null
-
-                const ratingColor = ratingColors[review.textualRating] || '#ff6b6b'
-
-                return (
-                  <Accordion key={checkIndex}>
-                    <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                      <Box display="flex" alignItems="center" gap={1} width="100%">
-                        <Chip
-                          label={review.textualRating}
-                          sx={{
-                            backgroundColor: ratingColor,
-                            color: 'white',
-                            fontWeight: 'bold',
-                          }}
-                          size="small"
-                        />
-                        <Typography variant="body2" color="text.secondary">
-                          {review.publisher.name}
-                        </Typography>
-                      </Box>
-                    </AccordionSummary>
-                    <AccordionDetails>
-                      <Stack spacing={1}>
-                        <Typography variant="body2">
-                          <strong>Claim:</strong> "{check.text}"
-                        </Typography>
-                        {check.claimant && (
-                          <Typography variant="body2" color="text.secondary">
-                            <strong>Claimant:</strong> {check.claimant}
-                          </Typography>
-                        )}
-                        {check.claimDate && (
-                          <Typography variant="body2" color="text.secondary">
-                            <strong>Date:</strong>{' '}
-                            {new Date(check.claimDate).toLocaleDateString()}
-                          </Typography>
-                        )}
-                        <Typography variant="body2">
-                          <strong>Review:</strong> {review.title}
-                        </Typography>
-                        <Link
-                          href={review.url}
-                          target="_blank"
-                          rel="noopener"
-                          underline="hover"
-                        >
-                          Read full fact-check article →
-                        </Link>
-                      </Stack>
-                    </AccordionDetails>
-                  </Accordion>
+              {checks
+                .filter((check: any) => check && typeof check === 'object' && Array.isArray(check.claimReview))
+                .flatMap((check: any) =>
+                  (check.claimReview ?? []).map((review: any) => ({ review, claimText: check.text }))
                 )
+                .map(({ review, claimText }: any, checkIndex: number) => {
+                  const label = normalizeRating(review.textualRating)
+                  const ratingColor = ratingColors[label] ?? '#9e9e9e'
+
+                  return (
+                    <Accordion key={checkIndex} sx={{ bgcolor: 'background.paper' }}>
+                      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                        <Box display="flex" alignItems="center" gap={1} width="100%" sx={{ overflow: 'hidden' }}>
+                          {/* Rating badge */}
+                          <Chip
+                            label={review.textualRating || 'Unproven'}
+                            sx={{
+                              backgroundColor: ratingColor,
+                              color: 'white',
+                              fontWeight: 'bold',
+                              flexShrink: 0,
+                            }}
+                            size="small"
+                          />
+
+                          {/* Publisher */}
+                          <Typography 
+                            variant="body2" 
+                            color="text.secondary"
+                            sx={{ 
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {review.publisher?.name || 'Unknown source'}
+                          </Typography>
+                        </Box>
+                      </AccordionSummary>
+                      <AccordionDetails>
+                        <Stack spacing={1}>
+                            <Typography variant="body2">
+                              <strong>Claim:</strong> "{claimText || review.title || claim}"
+                            </Typography>
+
+                            {/* Optional claim date */}
+                            {review.reviewDate && (
+                              <Typography variant="body2" color="text.secondary">
+                                <strong>Date:</strong> {new Date(review.reviewDate).toLocaleDateString()}
+                              </Typography>
+                            )}
+
+                            {review.title && (
+                            <Typography variant="body2">
+                              <strong>Review Title:</strong> {review.title}
+                            </Typography>
+                            )}
+                            
+                            {review.url && (
+                              <Link href={review.url} target="_blank" rel="noopener" underline="hover">
+                                Read full fact-check article →
+                              </Link>
+                            )}
+
+                          </Stack>
+                      </AccordionDetails>
+                    </Accordion>
+                  )
               })}
+
             </Stack>
           </CardContent>
         </Card>

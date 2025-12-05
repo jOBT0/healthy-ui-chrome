@@ -14,8 +14,12 @@ from app_domain.video_log import (
 from adaptors.external_api.factcheck import fetch_claims
 from adaptors.external_api.youtube import fetch_details, fetch_relevant_transcript
 from services.keyword_extraction import extract_video_id, extract_claims
+from services.fact_eval_routes import bp as fact_eval_bp
 
 app = Flask(__name__)
+
+# Register blueprints
+app.register_blueprint(fact_eval_bp)
 
 
 
@@ -123,8 +127,10 @@ def api_youtube_factcheck():
             # Transcript not available, continue without it
             pass
         
-        # Extract claims (phrases/sentences) instead of just keywords
-        claims = extract_claims(title, description, transcript_text, max_claims=5)
+        
+        # Extract claims (from transcript if available, otherwise title+description)
+        combined_text = transcript_text if transcript_text else f"{title}. {description}"
+        claims = extract_claims(combined_text, max_claims=5)
         
         if not claims:
             return jsonify({
