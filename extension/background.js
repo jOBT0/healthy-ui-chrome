@@ -156,15 +156,7 @@ chrome.runtime.onStartup.addListener(() => {
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   const { url } = changeInfo
 
-  // If we see a URL change to a YouTube video, attempt logging immediately.
-  if (url && isYouTubeUrl(url)) {
-    const canonical = canonicaliseYouTubeUrl(url)
-    if (canonical) {
-      logVideoView(canonical).catch(() => {})
-    }
-  }
-
-  // For completed loads, still ask the content script to double-check the page state.
+  // Ask the content script to handle logging; avoid double-logging from here.
   if (changeInfo.status === 'complete' && tab?.url && isYouTubeUrl(tab.url)) {
     chrome.tabs
       .sendMessage(tabId, { type: 'CHECK_CURRENT_VIDEO' })

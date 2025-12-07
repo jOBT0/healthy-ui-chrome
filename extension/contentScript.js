@@ -84,46 +84,40 @@ function dispatchVideoIfChanged(trigger) {
       }
     }
 
-    // Only mark as dispatched if the background script accepts the navigation.
-    const markDispatched = () => {
-      lastDispatchedUrl = canonical
-    }
-    const resetDispatched = () => {
-      lastDispatchedUrl = null
-    }
+    // Optimistically block duplicates; reset on failure below.
+    lastDispatchedUrl = canonical
 
     const handleLastError = (error) => {
       if (!error) {
-        markDispatched()
         return
       }
       if (
         error.message &&
         error.message.includes('Extension context invalidated')
       ) {
-        resetDispatched()
+        lastDispatchedUrl = null
         return
       }
       console.warn('Failed to notify background script', error)
-      resetDispatched()
+      lastDispatchedUrl = null
     }
 
     const maybePromise = chrome.runtime.sendMessage(message, (response) => {
       handleLastError(chrome.runtime.lastError)
       if (!response) {
-        resetDispatched()
+        lastDispatchedUrl = null
         return
       }
       if (response.logged === false) {
         // Only suppress retries for true duplicates; otherwise allow retry
         if (response.reason === 'duplicate' || response.reason === 'in-flight' || response.reason === 'recent') {
-          markDispatched()
+          lastDispatchedUrl = canonical
         } else {
-          resetDispatched()
+          lastDispatchedUrl = null
         }
         return
       }
-      markDispatched()
+      lastDispatchedUrl = canonical
     })
 
     if (maybePromise && typeof maybePromise.catch === 'function') {
