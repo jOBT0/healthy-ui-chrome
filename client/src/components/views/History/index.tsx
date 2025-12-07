@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { isLoggedIn } from 'utils/extensionAuth'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
-import CircularProgress from '@mui/material/CircularProgress'
 import Link from '@mui/material/Link'
 
 import { useVideoHistory } from 'queries/queriesHooks'
@@ -109,20 +108,36 @@ function buildSections(entries: VideoLogEntry[]): HistorySection[] {
 
 export default function HistoryView() {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null)
+  const queryClient = useQueryClient()
   const {
     data,
     isLoading,
-    error,
-    refetch,
-    isFetching
+    error
   } = useVideoHistory(
-    loggedIn ? undefined : null
+    50,
+    { enabled: loggedIn === true }
   )
 
   useEffect(() => {
     if (!isExtensionBuild) return;
     isLoggedIn().then(setLoggedIn);
   }, []);
+
+  useEffect(() => {
+    if (!isExtensionBuild) return undefined
+    const handler = (message: any) => {
+      if (message?.type === 'VIDEO_LOGGED') {
+        queryClient.invalidateQueries({
+          predicate: (q) => q.queryKey[0] === 'video_history'
+        })
+        queryClient.invalidateQueries({ queryKey: ['video_count'] })
+      }
+    }
+    chrome.runtime.onMessage.addListener(handler)
+    return () => {
+      chrome.runtime.onMessage.removeListener(handler)
+    }
+  }, [queryClient])
 
   if (!isExtensionBuild) {
     return (
@@ -171,22 +186,6 @@ export default function HistoryView() {
                     Total videos tracked: {history.count}
                   </Typography>
                 </Stack>
-                <Button
-                  variant="outlined"
-                  size="small"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  sx={{ ml: 'auto' }}
-                >
-                  {isFetching ? (
-                    <>
-                      <CircularProgress size={16} sx={{ mr: 1 }} />
-                      Refreshing…
-                    </>
-                  ) : (
-                    'Refresh'
-                  )}
-                </Button>
               </Stack>
 
               {sections.length === 0 ? (

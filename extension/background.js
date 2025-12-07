@@ -1,36 +1,8 @@
 const BACKEND_BASE_URL = 'http://127.0.0.1:5000'
-const SESSION_KEY = 'sessionId'
 const LAST_LOGGED_KEY = 'lastLoggedUrl'
-
-async function ensureSessionId() {
-  const stored = await chrome.storage.local.get(SESSION_KEY);
-  if (stored[SESSION_KEY]) {
-    return stored[SESSION_KEY];
-  }
-
-  const candidate = crypto.randomUUID().replace(/-/g, "");
-  await chrome.storage.local.set({ [SESSION_KEY]: candidate });
-  return candidate;
-}
-
-async function registerSession(sessionId) {
-  try {
-    const response = await fetch(`${BACKEND_BASE_URL}/api/session`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session_id: sessionId })
-    })
-    if (!response.ok) {
-      const errorText = await response.text()
-      console.error('Failed to register session', response.status, errorText)
-      return false
-    }
-    return true
-  } catch (error) {
-    console.error('Failed to register session', error)
-    return false
-  }
-}
+const RECENT_LOG_WINDOW_MS = 5000
+const inFlightLogs = new Set()
+const recentLogs = new Map()
 
 function isYouTubeUrl(url) {
   try {
@@ -44,46 +16,114 @@ function isYouTubeUrl(url) {
   }
 }
 
+function canonicaliseYouTubeUrl(rawUrl) {
+  try {
+    const url = new URL(rawUrl)
+
+    if (url.hostname.endsWith('youtu.be')) {
+      const videoId = url.pathname.slice(1)
+      if (!videoId) return null
+      const canonical = new URL('https://www.youtube.com/watch')
+      canonical.searchParams.set('v', videoId)
+      return canonical.toString()
+    }
+
+    if (!url.hostname.includes('youtube.com')) return null
+
+    if (url.pathname === '/watch') {
+      const videoId = url.searchParams.get('v')
+      if (!videoId) return null
+      const canonical = new URL('https://www.youtube.com/watch')
+      canonical.searchParams.set('v', videoId)
+      const extraParams = ['list', 'index', 't', 'start']
+      extraParams.forEach((param) => {
+        const value = url.searchParams.get(param)
+        if (value) canonical.searchParams.set(param, value)
+      })
+      return canonical.toString()
+    }
+
+    if (url.pathname.startsWith('/shorts/')) {
+      const segments = url.pathname.split('/')
+      const shortId = segments[2] || segments[segments.length - 1]
+      if (!shortId) return null
+      return `https://www.youtube.com/shorts/${shortId}`
+    }
+
+    return null
+  } catch (_error) {
+    return null
+  }
+}
+
 async function logVideoView(canonicalUrl, timestamp) {
   console.log("[BG] logVideoView called", { canonicalUrl, timestamp });
 
-  const stored = await chrome.storage.local.get(LAST_LOGGED_KEY);
-  const lastLogged = stored[LAST_LOGGED_KEY];
-  if (lastLogged === canonicalUrl) {
-    console.log("[BG] Skipping duplicate URL");
-    return { logged: false, reason: "duplicate" };
+  // Use try/finally to guarantee we clear in-flight state even on errors
+  try {
+    // Fast dedupe: skip if already in-flight or recently logged
+    if (inFlightLogs.has(canonicalUrl)) {
+      console.log('[BG] Skipping in-flight duplicate');
+      return { logged: false, reason: 'in-flight' };
+    }
+    const lastTime = recentLogs.get(canonicalUrl);
+    if (lastTime && Date.now() - lastTime < RECENT_LOG_WINDOW_MS) {
+      console.log('[BG] Skipping recent duplicate');
+      return { logged: false, reason: 'recent' };
+    }
+
+    const stored = await chrome.storage.local.get(LAST_LOGGED_KEY);
+    const lastLogged = stored[LAST_LOGGED_KEY];
+    if (lastLogged === canonicalUrl) {
+      console.log("[BG] Skipping duplicate URL");
+      return { logged: false, reason: "duplicate" };
+    }
+
+    inFlightLogs.add(canonicalUrl);
+
+    const payload = { youtube_url: canonicalUrl };
+    if (timestamp) {
+      payload.timestamp = timestamp;
+    }
+
+    const response = await apiRequest("POST", "/api/video_log", payload);
+
+    console.log("[BG] /api/video_log response", response.status);
+
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => "");
+      console.warn(
+        "[BG] Video log failed:",
+        response.status,
+        errorText || "<no body>"
+      );
+      return { logged: false, status: response.status };
+    }
+
+    await chrome.storage.local.set({ [LAST_LOGGED_KEY]: canonicalUrl });
+    recentLogs.set(canonicalUrl, Date.now());
+    setTimeout(() => recentLogs.delete(canonicalUrl), RECENT_LOG_WINDOW_MS);
+
+    try {
+      // Notify any open extension views so they can refetch without polling
+      chrome.runtime.sendMessage({ type: "VIDEO_LOGGED" });
+    } catch (err) {
+      console.warn("[BG] Failed to broadcast VIDEO_LOGGED", err);
+    }
+    return { logged: true };
+  } finally {
+    inFlightLogs.delete(canonicalUrl);
   }
-
-  const payload = { youtube_url: canonicalUrl };
-  if (timestamp) {
-    payload.timestamp = timestamp;
-  }
-
-  const response = await apiRequest("POST", "/api/video_log", payload);
-
-  console.log("[BG] /api/video_log response", response.status);
-
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => "");
-    console.warn(
-      "[BG] Video log failed:",
-      response.status,
-      errorText || "<no body>"
-    );
-    return { logged: false, status: response.status };
-  }
-
-  await chrome.storage.local.set({ [LAST_LOGGED_KEY]: canonicalUrl });
-  return { logged: true };
 }
 
 chrome.runtime.onStartup.addListener(() => {
-  ensureSessionId().catch((error) =>
-    console.error('Failed to initialise session on startup', error)
-  )
+  // No-op for now; login sets tokens when needed
 })
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  const { url } = changeInfo
+
+  // Ask the content script to handle logging; avoid double-logging from here.
   if (changeInfo.status === 'complete' && tab?.url && isYouTubeUrl(tab.url)) {
     chrome.tabs
       .sendMessage(tabId, { type: 'CHECK_CURRENT_VIDEO' })
@@ -116,19 +156,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           console.log("[BG] YT navigation", url, timestamp);
           const result = await logVideoView(url, timestamp);
           sendResponse({ success: true, ...result });
-          break;
-        }
-
-        case "REQUEST_SESSION_ID": {
-          // Still return a session id for the UI, even though backend
-          // no longer uses it.
-          const stored = await chrome.storage.local.get(SESSION_KEY);
-          let sessionId = stored[SESSION_KEY];
-          if (!sessionId) {
-            sessionId = crypto.randomUUID().replace(/-/g, "");
-            await chrome.storage.local.set({ [SESSION_KEY]: sessionId });
-          }
-          sendResponse({ success: true, sessionId });
           break;
         }
 
