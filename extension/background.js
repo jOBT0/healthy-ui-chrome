@@ -1,39 +1,8 @@
 const BACKEND_BASE_URL = 'http://127.0.0.1:5000'
-const SESSION_KEY = 'sessionId'
 const LAST_LOGGED_KEY = 'lastLoggedUrl'
 const RECENT_LOG_WINDOW_MS = 5000
 const inFlightLogs = new Set()
 const recentLogs = new Map()
-
-async function ensureSessionId() {
-  const stored = await chrome.storage.local.get(SESSION_KEY);
-  if (stored[SESSION_KEY]) {
-    return stored[SESSION_KEY];
-  }
-
-  const candidate = crypto.randomUUID().replace(/-/g, "");
-  await chrome.storage.local.set({ [SESSION_KEY]: candidate });
-  return candidate;
-}
-
-async function registerSession(sessionId) {
-  try {
-    const response = await fetch(`${BACKEND_BASE_URL}/api/session`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session_id: sessionId })
-    })
-    if (!response.ok) {
-      const errorText = await response.text()
-      console.error('Failed to register session', response.status, errorText)
-      return false
-    }
-    return true
-  } catch (error) {
-    console.error('Failed to register session', error)
-    return false
-  }
-}
 
 function isYouTubeUrl(url) {
   try {
@@ -148,9 +117,7 @@ async function logVideoView(canonicalUrl, timestamp) {
 }
 
 chrome.runtime.onStartup.addListener(() => {
-  ensureSessionId().catch((error) =>
-    console.error('Failed to initialise session on startup', error)
-  )
+  // No-op for now; login sets tokens when needed
 })
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
@@ -189,19 +156,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           console.log("[BG] YT navigation", url, timestamp);
           const result = await logVideoView(url, timestamp);
           sendResponse({ success: true, ...result });
-          break;
-        }
-
-        case "REQUEST_SESSION_ID": {
-          // Still return a session id for the UI, even though backend
-          // no longer uses it.
-          const stored = await chrome.storage.local.get(SESSION_KEY);
-          let sessionId = stored[SESSION_KEY];
-          if (!sessionId) {
-            sessionId = crypto.randomUUID().replace(/-/g, "");
-            await chrome.storage.local.set({ [SESSION_KEY]: sessionId });
-          }
-          sendResponse({ success: true, sessionId });
           break;
         }
 

@@ -127,7 +127,9 @@ export default function HistoryView() {
     if (!isExtensionBuild) return undefined
     const handler = (message: any) => {
       if (message?.type === 'VIDEO_LOGGED') {
-        queryClient.invalidateQueries({ queryKey: ['video_history'] })
+        queryClient.invalidateQueries({
+          predicate: (q) => q.queryKey[0] === 'video_history'
+        })
         queryClient.invalidateQueries({ queryKey: ['video_count'] })
       }
     }
