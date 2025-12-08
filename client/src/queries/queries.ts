@@ -4,7 +4,9 @@ import api from '../utils/axiosExtension';
 import {
   AccountRespDTO,
   VideoCountResponse,
-  VideoHistoryResponse
+  VideoHistoryResponse,
+  BiasAnalysisResult,
+  BiasAnalysisRequest
 } from 'queries/types'
 
 const api_path = (() => {
@@ -44,5 +46,13 @@ export async function fetchVideoCount(): Promise<VideoCountResponse> {
 export async function fetchVideoHistory(limit = 50): Promise<VideoHistoryResponse> {
   const params = { limit: String(limit) };
   const { data } = await api.get(`/video_log`, { params });
+  return data;
+}
+
+/**
+ * Analyze content for political bias and sensitive topics
+ */
+export async function analyzeBias(request: BiasAnalysisRequest): Promise<BiasAnalysisResult> {
+  const { data } = await api.post<BiasAnalysisResult>(`/bias-analyzer`, request);
   return data;
 }

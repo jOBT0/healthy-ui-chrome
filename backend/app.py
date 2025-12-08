@@ -7,6 +7,7 @@ from app_domain.video_log import (
     count_video_logs
 )
 from auth.auth_utils import token_required
+from services.bias_analyzer_service import analyze_bias as analyze_bias_content, result_to_dict
 
 app = Flask(__name__)
 
@@ -180,6 +181,43 @@ def get_video_count(user_id: str):
         ), 500
 
     return jsonify({"user_id": user_id, "count": count})
+
+
+@app.post("/api/bias-analyzer")
+@token_required
+def api_bias_analyzer(user_id: str):
+    """
+    Analyze text content for political bias and sensitive topics.
+    
+    Body: { "text": "content to analyze" }
+    
+    Returns:
+    {
+        "politicalLeaning": "left" | "right" | "neutral",
+        "intensity": "mild" | "strong" | "extreme",
+        "explanation": "...",
+        "sensitiveTopics": ["Depression / Mental Health", ...],
+        "suggestion": {
+            "title": "...",
+            "url": "...",
+            "description": "...",
+            "leaning": "left" | "right" | "neutral"
+        } | null
+    }
+    """
+    payload = request.get_json(silent=True) or {}
+    text = payload.get("text")
+
+    if not isinstance(text, str) or not text.strip():
+        return jsonify({"error": "text is required and must be a non-empty string"}), 400
+
+    try:
+        result = analyze_bias_content(text)
+        return jsonify(result_to_dict(result))
+    except Exception as exc:
+        return jsonify(
+            {"error": "Failed to analyze content", "details": str(exc)}
+        ), 500
 
 
 if __name__ == "__main__":

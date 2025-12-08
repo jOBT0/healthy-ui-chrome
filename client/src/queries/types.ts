@@ -24,3 +24,26 @@ export interface VideoHistoryResponse {
   count: number
   youtube_urls: VideoLogEntry[]
 }
+
+// Bias Analyzer Types
+export type PoliticalLeaning = 'left' | 'right' | 'neutral'
+export type BiasIntensity = 'mild' | 'strong' | 'extreme'
+
+export interface BiasAnalysisSuggestion {
+  title: string
+  url: string
+  description?: string
+  leaning?: PoliticalLeaning
+}
+
+export interface BiasAnalysisResult {
+  politicalLeaning: PoliticalLeaning
+  intensity: BiasIntensity
+  explanation: string
+  sensitiveTopics: string[]
+  suggestion?: BiasAnalysisSuggestion
+}
+
+export interface BiasAnalysisRequest {
+  text: string
+}
