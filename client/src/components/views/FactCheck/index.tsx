@@ -116,6 +116,9 @@ export default function FactCheckView() {
   const [videoIdOrUrl, setVideoIdOrUrl] = useState<string | undefined>(undefined)
   const [loadingVideo, setLoadingVideo] = useState(true)
 
+  let scoreLabel: string | null = null
+  let scoreColor: 'success' | 'warning' | 'error' = null
+
   useEffect(() => {
     if (!isExtensionBuild) {
       setLoadingVideo(false)
@@ -188,6 +191,9 @@ export default function FactCheckView() {
   )
 
   if (totalChecks === 0) {
+    chrome.storage.local.remove('scoreLabel');
+    console.log('REMOVED. scoreLabel: ' + scoreLabel)
+
     return (
       <Card>
         <CardContent>
@@ -208,9 +214,6 @@ export default function FactCheckView() {
 
   const videoScore = computeVideoScore(factCheckData) // 0–1 or null
 
-  let scoreLabel = 'Unverified'
-  let scoreColor: 'success' | 'warning' | 'error'
-
   if (videoScore !== null) {
     if (videoScore >= 0.7) {
       scoreLabel = 'Mostly reliable'
@@ -223,7 +226,8 @@ export default function FactCheckView() {
       scoreColor = 'warning'
     }
   }
-  chrome.storage.local.set({ scoreColor }) // needed for flag icon UI
+  console.log('SET scoreLabel: ' + scoreLabel)
+  chrome.storage.local.set({ scoreLabel }) // needed for flag icon UI
 
   return (
     <Stack spacing={2}>

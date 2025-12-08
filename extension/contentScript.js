@@ -161,16 +161,6 @@ function handleRuntimeMessage(message) {
   }
 }
 
-function initialise() {
-  if (!isTopFrame()) {
-    return
-  }
-  attachNavigationListeners()
-  chrome.runtime.onMessage.addListener(handleRuntimeMessage)
-  dispatchVideoIfChanged('initial')
-  injectFlag()
-}
-
 // ------------------------------------------------------------
 // ---------- FLAGGING UI -------------------------------------
 
@@ -178,8 +168,7 @@ function getVideoTitle() {
   return new Promise((resolve) => {
     const findTitle = () => {
       const titleNode = document.querySelector('#title h1 yt-formatted-string');
-      if (titleNode) resolve(titleNode);
-      else requestAnimationFrame(findTitle);
+      titleNode ? resolve(titleNode) : requestAnimationFrame(findTitle);
       // TODO: implement timeout to prevent infinite loop?
     };
     findTitle();
@@ -187,9 +176,9 @@ function getVideoTitle() {
 }
 
 async function injectFlag() {
-  chrome.storage.local.get(['scoreColor'], async (result) => {
-    console.log(result.scoreColor);
-    if (!result.scoreColor) return; // No icon if no claims
+  chrome.storage.local.get(['scoreLabel'], async ({scoreLabel}) => {
+    console.log('GOT scoreLabel: ' + scoreLabel)
+    if (!scoreLabel) return; // No icon if no claims
 
     const titleElement = await getVideoTitle();
     if (titleElement.querySelector('.flag-icon')) return; // Avoid double injection
@@ -207,4 +196,14 @@ async function injectFlag() {
 // ------------------------------------------------------------
 // ---------- FUNCTION CALLS ----------------------------------
 
-initialise()
+function initialize() {
+  if (!isTopFrame()) {
+    return
+  }
+  attachNavigationListeners()
+  chrome.runtime.onMessage.addListener(handleRuntimeMessage)
+  dispatchVideoIfChanged('initial')
+  injectFlag()
+}
+
+initialize()
