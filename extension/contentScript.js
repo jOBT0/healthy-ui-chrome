@@ -185,9 +185,10 @@ async function injectFlag() {
 
     const flagElement = document.createElement('span');
     flagElement.className = 'flag-icon';
-    flagElement.textContent = '🚩'; // TODO: change to mui/material icon
     flagElement.style.marginLeft = '8px';
     flagElement.style.cursor = 'pointer';
+    flagElement.textContent = 
+      scoreLabel === 'Mostly reliable' ? '✅' : '🚩'; // TODO: change to mui/material icon
 
     titleElement.appendChild(flagElement);
   });
