@@ -74,97 +74,31 @@ def api_youtube():
         {"id": "dQw4w9WgXcQ", "title": "Sample Video", "statistics": {"viewCount": "12345"}}
     ]})
 
-@app.get("/api/youtube/factcheck")
-def api_youtube_factcheck():
-    """
-    Fact-check a YouTube video by extracting keywords and searching fact-check databases.
-    
-    Query parameters:
-    - video_id or url: YouTube video ID or full URL
-        Examples:
-        - ?video_id=dQw4w9WgXcQ
-        - ?url=https://www.youtube.com/watch?v=dQw4w9WgXcQ
-    """
-    video_id_or_url = request.args.get("video_id") or request.args.get("url") or request.args.get("id")
-    
-    if not video_id_or_url:
-        return jsonify({
-            "error": "video_id, url, or id parameter is required",
-            "example": "/api/youtube/factcheck?video_id=dQw4w9WgXcQ"
-        }), 400
-    
-    try:
-        # Extract video ID from URL if needed
-        video_id = extract_video_id(video_id_or_url)
-    except ValueError as e:
-        return jsonify({"error": str(e)}), 400
-    
-    try:
-        # Fetch video details from YouTube API
-        video_data = fetch_details([video_id])
-        
-        if not video_data.get("videos") or len(video_data["videos"]) == 0:
-            return jsonify({
-                "error": "Video not found",
-                "video_id": video_id
-            }), 404
-        
-        video = video_data["videos"][0]
-        snippet = video.get("snippet", {})
-        title = snippet.get("title", "")
-        description = snippet.get("description", "")
-        
-        # Try to get transcript for better claim extraction
-        transcript_text = ""
-        try:
-            transcript_data = fetch_relevant_transcript([video_id])
-            if video_id in transcript_data and "error" not in transcript_data[video_id]:
-                # Extract text from transcript entries
-                transcript_entries = transcript_data[video_id]
-                if isinstance(transcript_entries, list):
-                    transcript_text = " ".join([entry.get("text", "") for entry in transcript_entries])
-        except Exception as e:
-            # Transcript not available, continue without it
-            pass
-        
-        
-        # Extract claims (from transcript if available, otherwise title+description)
-        combined_text = transcript_text if transcript_text else f"{title}. {description}"
-        claims = extract_claims(combined_text, max_claims=5)
-        
-        if not claims:
-            return jsonify({
-                "video_id": video_id,
-                "title": title,
-                "claims": [],
-                "fact_checks": {},
-                "message": "No claims extracted from video"
-            })
-        
-        # Fact-check the actual claims/phrases
-        fact_check_results = fetch_claims(claims)
-        
+@app.post("/api/youtube/factcheck")
+def factcheck_from_transcript():
+    data = request.get_json(silent=True) or {}
+    transcript = data.get("transcript", "")
+    video_id = data.get("video_id")
+
+    if not transcript or len(transcript) < 200:
         return jsonify({
             "video_id": video_id,
-            "title": title,
-            "description_preview": description[:200] + "..." if len(description) > 200 else description,
-            "claims": claims,
-            "fact_checks": fact_check_results,
-            "transcript_used": bool(transcript_text)
+            "claims": [],
+            "fact_checks": {},
+            "transcript_used": False,
+            "error": "Transcript not ready"
         })
-        
-    except RuntimeError as e:
-        # API key missing
-        return jsonify({
-            "error": "YouTube API not configured",
-            "message": str(e),
-            "hint": "Set GOOGLE_API_KEY environment variable"
-        }), 503
-    except Exception as e:
-        return jsonify({
-            "error": "Failed to fact-check video",
-            "details": str(e)
-        }), 500
+
+    claims = extract_claims(transcript, max_claims=8)
+    fact_checks = fetch_claims(claims)
+
+    return jsonify({
+        "video_id": video_id,
+        "claims": claims,
+        "fact_checks": fact_checks,
+        "transcript_used": True
+    })
+
 
 @app.get("/api/news")
 def api_news():

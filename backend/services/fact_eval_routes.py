@@ -13,13 +13,13 @@ def evaluate_video():
 
     claims = []
     if transcript:
-        claims = extract_claims(transcript, max_claims=30)
+        claims = extract_claims(transcript, max_claims=50)
     else:
         title = payload.get("title", "")
         desc = payload.get("description", "")
         combined = " ".join([title or "", desc or ""]).strip()
         if combined:
-            claims = extract_claims(combined, max_claims=20)
+            claims = extract_claims(combined, max_claims=40)
 
     claim_results = evaluate_claims(claims)
     overall = compute_unified_video_score(claim_results)

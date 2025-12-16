@@ -1,7 +1,53 @@
 const CHECK_INTERVAL_MS = 2000
 let lastDispatchedUrl = null
 let navigationObserverAttached = false
+let transcriptBuffer = new Set();
 
+function readCaptionsFromDOM() {
+  const nodes = document.querySelectorAll('.ytp-caption-segment');
+
+  return Array.from(nodes)
+    .map(n => n.textContent && n.textContent.trim())
+    .filter(Boolean);
+}
+
+function collectTranscript() {
+  if (!chrome.runtime?.id) return;
+  const captions = readCaptionsFromDOM();
+  const newLines = [];
+
+  captions.forEach(line => {
+    if (!transcriptBuffer.has(line)) {
+      transcriptBuffer.add(line);
+      newLines.push(line);
+    }
+  });
+
+  if (newLines.length > 0) {
+    chrome.runtime.sendMessage({
+      type: 'TRANSCRIPT_UPDATE',
+      lines: newLines
+    });
+  }
+}
+
+// Poll captions every second
+setInterval(collectTranscript, 1000);
+
+// Reset when video changes
+let lastVideoId = null;
+
+setInterval(() => {
+  const id = new URLSearchParams(window.location.search).get('v');
+  if (id && id !== lastVideoId) {
+    lastVideoId = id;
+    transcriptBuffer.clear();
+    chrome.runtime.sendMessage({
+      type: 'TRANSCRIPT_RESET',
+      videoId: id
+    });
+  }
+}, 2000);
 function isTopFrame() {
   try {
     return window === window.top
@@ -167,3 +213,26 @@ function initialise() {
 }
 
 initialise()
+
+// // Bridge: page → content script (SAFE)
+// window.addEventListener("message", (event) => {
+//   if (event.source !== window) return;
+
+//   // ✅ CRITICAL GUARD
+//   if (!chrome.runtime?.id) return;
+
+//   if (event.data?.type === "PAGE_GET_TRANSCRIPT") {
+//     chrome.runtime.sendMessage(
+//       { type: "GET_TRANSCRIPT" },
+//       (res) => {
+//         // guard again for safety
+//         if (!chrome.runtime?.id) return;
+
+//         window.postMessage(
+//           { type: "PAGE_TRANSCRIPT_RESPONSE", payload: res },
+//           "*"
+//         );
+//       }
+//     );
+//   }
+// });

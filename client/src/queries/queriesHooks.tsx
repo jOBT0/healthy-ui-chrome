@@ -4,7 +4,8 @@ import {
   fetchAccountSnapshot,
   fetchVideoCount,
   fetchVideoHistory,
-  fetchFactCheck
+  fetchFactCheck,
+  fetchVideoEvaluation
 } from 'queries/queries'
 
 const STALE_TIME = 60_000
@@ -72,5 +73,14 @@ export function useFactCheck(videoIdOrUrl: string | undefined) {
     enabled: Boolean(videoIdOrUrl),
     staleTime: STALE_TIME,
     refetchInterval: false // Don't auto-refetch fact-checks
+  })
+}
+
+export const useVideoEvaluation = (videoIdOrUrl?: string) => {
+  return useQuery({
+    queryKey: ['videoEvaluation', videoIdOrUrl],
+    queryFn: () => (videoIdOrUrl ? fetchVideoEvaluation(videoIdOrUrl) : Promise.reject('No video ID')),
+    enabled: !!videoIdOrUrl,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   })
 }

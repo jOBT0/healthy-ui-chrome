@@ -18,7 +18,7 @@ def extract_video_id(url_or_id: str) -> str:
         return s
     return s
 
-def extract_claims(transcript: str, max_claims: int = 25) -> List[str]:
+def extract_claims(transcript: str, max_claims: int = 50) -> List[str]:
     """
     Lightweight transcript -> claim extractor:
     - Split transcript into sentences.
@@ -34,13 +34,17 @@ def extract_claims(transcript: str, max_claims: int = 25) -> List[str]:
 
     def is_candidate(sentence: str) -> bool:
         s = sentence.strip()
-        if len(s.split()) < 6:
+        if len(s.split()) < 4:  # ← lower from 6 to 4 to catch shorter claims
             return False
+        # heuristics: has numbers/dates/percent OR proper nouns OR action verbs
         if re.search(r'\b\d{2,4}\b|\b\d+%|\b\d{1,3}(,\d{3})+\b', s):
             return True
         if re.search(r'\b(January|February|March|April|May|June|July|August|September|October|November|December)\b', s, flags=re.I):
             return True
-        if re.search(r'\b[A-Z][a-z]{2,}\b', s):
+        if re.search(r'\b[A-Z][a-z]{2,}\b', s):  # proper noun
+            return True
+        # NEW: include sentences with common claim verbs
+        if re.search(r'\b(is|are|was|were|causes|creates|makes|proves|shows|claims|says|states)\b', s, flags=re.I):
             return True
         return False
 

@@ -2,7 +2,8 @@ import axios from 'axios'
 import {
   AccountRespDTO,
   VideoCountResponse,
-  VideoHistoryResponse
+  VideoHistoryResponse,
+  
 } from 'queries/types'
 
 const api_path = (() => {
@@ -96,5 +97,15 @@ export async function fetchFactCheck(
     `${api_path}/youtube/factcheck`,
     { params }
   )
+  return data
+}
+
+export async function fetchVideoEvaluation(videoIdOrUrl: string): Promise<any> {
+  const body = {
+    video_id: videoIdOrUrl,
+    // transcript will be fetched by backend if needed
+  }
+  
+  const { data } = await axios.post(`${api_path}/evaluate_video`, body)
   return data
 }

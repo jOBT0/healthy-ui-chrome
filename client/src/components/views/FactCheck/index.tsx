@@ -13,11 +13,99 @@ import AccordionDetails from '@mui/material/AccordionDetails'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import Link from '@mui/material/Link'
 import Alert from '@mui/material/Alert'
-import { useFactCheck } from 'queries/queriesHooks'
 
 const isExtensionBuild = import.meta.env.MODE === 'extension'
 
-// Get current YouTube video from active tab
+const ratingColors: Record<string, string> = {
+  false: '#ef5350',
+  'mostly false': '#ff8787',
+  misleading: '#ffa726',
+  exaggerated: '#ffa726',
+  'needs context': '#ffd43b',
+  mixture: '#ffd43b',
+  unproven: '#adb5bd',
+  'partly true': '#90caf9',
+  'mostly true': '#69db7c',
+  true: '#66bb6a',
+}
+
+const ratingScores: Record<string, number> = {
+  true: 1,
+  'mostly true': 0.75,
+  'partly true': 0.65,
+  mixture: 0.6,
+  'needs context': 0.6,
+  exaggerated: 0.5,
+  unproven: 0.5,
+  misleading: 0.25,
+  'mostly false': 0.1,
+  false: 0,
+}
+
+type Verdict = 'True' | 'False' | 'Unproven'
+
+const verdictColors: Record<Verdict, string> = {
+  True: '#51cf66',
+  False: '#ff6b6b',
+  Unproven: '#adb5bd',
+}
+
+function normalizeRating(textualRating?: string) {
+  return (textualRating || 'Unproven').toLowerCase()
+}
+
+function computeClaimVerdict(checks: any[]): Verdict {
+  const ratings = checks
+    .flatMap((check) => check.claimReview || [])
+    .map((review) => review.textualRating as string)
+
+  const falseish = ['False', 'Mostly False', 'Misleading', 'Exaggerated']
+  const trueish = ['True', 'Mostly True']
+
+  if (ratings.some((r) => falseish.includes(r))) return 'False'
+  if (ratings.some((r) => trueish.includes(r))) return 'True'
+  return 'Unproven'
+}
+
+function computeVideoScore(factCheckData: any): number | null {
+  const factChecksObj = factCheckData.fact_checks || {}
+  const scores: number[] = []
+
+  Object.values(factChecksObj).forEach((checksUnknown) => {
+    const checks = checksUnknown as any[]
+    if (!Array.isArray(checks)) return
+
+    checks.forEach((check) => {
+      const textualRating = normalizeRating(check?.claimReview?.[0]?.textualRating)
+      if (!textualRating) return
+      const score = ratingScores[textualRating] ?? 0.5
+      scores.push(score)
+    })
+  })
+
+  if (scores.length === 0) return null
+  const total = scores.reduce((sum, s) => sum + s, 0)
+  return total / scores.length
+}
+
+// --- Helpers to talk to background & get current video ---
+
+function getTranscriptFromBackground(): Promise<string> {
+  return new Promise((resolve) => {
+    if (!isExtensionBuild || !(chrome as any)?.runtime?.id) {
+      resolve('')
+      return
+    }
+
+    ;(chrome as any).runtime.sendMessage(
+      { type: 'GET_TRANSCRIPT' },
+      (res: any) => {
+        resolve(res?.transcript || '')
+      }
+    )
+  })
+}
+
 function getCurrentYouTubeVideo(): Promise<string | null> {
   if (!isExtensionBuild || !chrome?.tabs) {
     return Promise.resolve(null)
@@ -41,19 +129,17 @@ function getCurrentYouTubeVideo(): Promise<string | null> {
         if (url.hostname.includes('youtube.com') || url.hostname === 'youtu.be') {
           if (url.pathname === '/watch') {
             const videoId = url.searchParams.get('v')
-            resolve(videoId || tab.url)
+            resolve(videoId || null)
             return
           }
           if (url.pathname.startsWith('/shorts/')) {
-            resolve(url.pathname.split('/')[2] || tab.url)
+            resolve(url.pathname.split('/')[2] || null)
             return
           }
           if (url.hostname === 'youtu.be') {
-            resolve(url.pathname.slice(1) || tab.url)
+            resolve(url.pathname.slice(1) || null)
             return
           }
-          resolve(tab.url)
-          return
         }
         resolve(null)
       } catch (error) {
@@ -64,82 +150,86 @@ function getCurrentYouTubeVideo(): Promise<string | null> {
   })
 }
 
-const ratingColors: Record<string, string> = {
-  'False': '#ff6b6b',
-  'True': '#51cf66',
-  'Mostly False': '#ff8787',
-  'Mostly True': '#69db7c',
-  'Exaggerated': '#ffa94d',
-  'Misleading': '#ffa94d',
-  'Needs Context': '#ffd43b',
-  'Unproven': '#adb5bd',
-  'mixture': '#ffa726',
-  'partly true': '#90caf9',
-  'mostly true': '#69db7c',
-  'true': '#51cf66',
-}
-
-const ratingScores: Record<string, number> = {
-  'true': 1,
-  'mostly true': 0.75,
-  'partly true': 0.65,
-  'mixture': 0.6,
-  'needs context': 0.6,
-  'exaggerated': 0.5,
-  'unproven': 0.5,
-  'misleading': 0.25,
-  'mostly false': 0.1,
-  'false': 0,
-}
-
-const normalizeRating = (textualRating?: string) =>
-  (textualRating || 'Unproven').toLowerCase()
-
-
-function computeVideoScore(factCheckData: any): number | null {
-  const factChecksObj = factCheckData.fact_checks || {}
-  const scores: number[] = []
-
-  Object.values(factChecksObj).forEach((checks) => {
-    if (!Array.isArray(checks)) return
-    checks.forEach((check: any) => {
-      const textualRating = normalizeRating(check?.claimReview?.[0]?.textualRating)
-      if (!textualRating) return
-      const score = ratingScores[textualRating] ?? 0.5
-      scores.push(score)
-    })
-  })
-
-  if (scores.length === 0) return null
-  const total = scores.reduce((sum, s) => sum + s, 0)
-  return total / scores.length
-}
-
+// --- Main component ---
 
 export default function FactCheckView() {
-  const [videoIdOrUrl, setVideoIdOrUrl] = useState<string | undefined>(undefined)
-  const [loadingVideo, setLoadingVideo] = useState(true)
+  const [videoId, setVideoId] = useState<string | null>(null)
+  const [initialising, setInitialising] = useState(true)
 
+  const [factCheckData, setFactCheckData] = useState<any | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  // 1) On mount, detect current video id
   useEffect(() => {
-    if (!isExtensionBuild) {
-      setLoadingVideo(false)
-      return
-    }
-
-    getCurrentYouTubeVideo().then((video) => {
-      setVideoIdOrUrl(video || undefined)
-      setLoadingVideo(false)
-    })
+    ;(async () => {
+      const id = await getCurrentYouTubeVideo()
+      setVideoId(id)
+      setInitialising(false)
+    })()
   }, [])
 
-  const {
-    data: factCheckData,
-    isLoading,
-    error,
-    refetch
-  } = useFactCheck(videoIdOrUrl)
+  // 2) Whenever we have a video id, try to run the fact-check
+  useEffect(() => {
+    if (!videoId) return
+    runFactCheck(videoId)
+  }, [videoId])
 
-  if (loadingVideo) {
+  async function runFactCheck(id: string) {
+    try {
+      setError(null)
+      setLoading(true)
+
+      // 1. Get transcript from background (captions)
+      const transcript = await getTranscriptFromBackground()
+
+      // 2. If captions not ready yet
+      if (!transcript || transcript.length < 200) {
+        setFactCheckData({
+          claims: [],
+          fact_checks: {},
+          transcript_used: false,
+          error: 'Waiting for captions…',
+        })
+        setLoading(false)
+        return
+      }
+
+      // 3. Call backend
+      const response = await fetch('http://127.0.0.1:5000/api/youtube/factcheck', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          video_id: id,
+          transcript,
+        }),
+      })
+
+      if (!response.ok) {
+        const text = await response.text()
+        throw new Error(`Backend error ${response.status}: ${text}`)
+      }
+
+      const result = await response.json()
+      setFactCheckData(result)
+    } catch (err: any) {
+      console.error('Failed to run fact-check', err)
+      setError(err?.message || 'Failed to run fact-check.')
+      setFactCheckData(null)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function handleRetry() {
+    if (videoId) {
+      runFactCheck(videoId)
+    }
+  }
+
+  // ---------- RENDERING ----------
+
+  if (initialising) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
         <CircularProgress />
@@ -147,7 +237,7 @@ export default function FactCheckView() {
     )
   }
 
-  if (!videoIdOrUrl) {
+  if (!videoId) {
     return (
       <Alert severity="info">
         Please navigate to a YouTube video page to see fact-check results.
@@ -155,7 +245,7 @@ export default function FactCheckView() {
     )
   }
 
-  if (isLoading) {
+  if (loading && !factCheckData) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
         <Stack spacing={2} alignItems="center">
@@ -168,12 +258,15 @@ export default function FactCheckView() {
 
   if (error) {
     return (
-      <Alert severity="error" action={
-        <Button size="small" onClick={() => refetch()}>
-          Retry
-        </Button>
-      }>
-        Failed to load fact-checks: {error instanceof Error ? error.message : 'Unknown error'}
+      <Alert
+        severity="error"
+        action={
+          <Button size="small" onClick={handleRetry}>
+            Retry
+          </Button>
+        }
+      >
+        {error}
       </Alert>
     )
   }
@@ -186,10 +279,21 @@ export default function FactCheckView() {
     )
   }
 
-  const totalChecks = Object.values(factCheckData.fact_checks || {}).reduce(
-    (sum, checks) => sum + (Array.isArray(checks) ? checks.length : 0),
-    0
-  )
+  if (factCheckData.error === 'Waiting for captions…') {
+    return (
+      <Alert severity="info">
+        Waiting for captions… Start the video with captions enabled; the fact-check will run
+        automatically once enough transcript has been collected.
+      </Alert>
+    )
+  }
+
+  const factChecksObj = factCheckData.fact_checks || {}
+
+  const totalChecks = Object.values(factChecksObj).reduce((sum: number, checksUnknown) => {
+    const checks = checksUnknown as any[]
+    return sum + (Array.isArray(checks) ? checks.length : 0)
+  }, 0)
 
   if (totalChecks === 0) {
     return (
@@ -199,18 +303,19 @@ export default function FactCheckView() {
             {factCheckData.title || 'Video Fact-Check'}
           </Typography>
           <Alert severity="info">
-            No fact-checks found for this video. The claims in this video may not have been fact-checked yet.
+            No fact-checks found for this video. The claims in this video may not have been
+            fact-checked yet.
           </Alert>
         </CardContent>
       </Card>
     )
   }
 
-  const claimsWithChecks = Object.entries(factCheckData.fact_checks || {})
-  .filter(([_ , checks]) => Array.isArray(checks) && checks.length > 0)
+  const claimsWithChecks = Object.entries(factChecksObj).filter(
+    ([_, checks]) => Array.isArray(checks) && (checks as any[]).length > 0
+  )
 
-
-  const videoScore = computeVideoScore(factCheckData) // 0–1 or null
+  const videoScore = computeVideoScore(factCheckData)
 
   let scoreLabel = 'Unverified'
   let scoreColor: 'success' | 'warning' | 'error' = 'warning'
@@ -227,7 +332,6 @@ export default function FactCheckView() {
       scoreColor = 'warning'
     }
   }
-
 
   return (
     <Stack spacing={2}>
@@ -297,92 +401,109 @@ export default function FactCheckView() {
         </CardContent>
       </Card>
 
-      {claimsWithChecks.map(([claim, checks], claimIndex) => (
-        <Card key={claimIndex}>
-          <CardContent>
-            <Box sx={{ mb: 1 }}>
-              <Typography variant="subtitle1" fontWeight="bold">
-                Claim: "{claim.substring(0, 150)}{claim.length > 150 ? '...' : ''}"
-              </Typography>
-            </Box>
+      {claimsWithChecks.map(([claim, checksUnknown], claimIndex) => {
+        const checks = checksUnknown as any[]
+        const verdict = computeClaimVerdict(checks)
 
-            <Stack spacing={2}>
-              {checks
-                .filter((check: any) => check && typeof check === 'object' && Array.isArray(check.claimReview))
-                .flatMap((check: any) =>
-                  (check.claimReview ?? []).map((review: any) => ({ review, claimText: check.text }))
-                )
-                .map(({ review, claimText }: any, checkIndex: number) => {
-                  const label = normalizeRating(review.textualRating)
-                  const ratingColor = ratingColors[label] ?? '#9e9e9e'
+        return (
+          <Card key={claimIndex}>
+            <CardContent>
+              <Box display="flex" alignItems="center" gap={1} mb={1}>
+                <Chip
+                  label={verdict}
+                  sx={{
+                    backgroundColor: verdictColors[verdict],
+                    color: 'white',
+                    fontWeight: 'bold',
+                  }}
+                  size="small"
+                />
+                <Typography variant="subtitle1" fontWeight="bold">
+                  "{(claim as string).substring(0, 150)}
+                  {(claim as string).length > 150 ? '...' : ''}"
+                </Typography>
+              </Box>
+
+              <Stack spacing={2}>
+                {checks.map((check: any, checkIndex: number) => {
+                  const reviews = check.claimReview || []
+                  if (!Array.isArray(reviews) || reviews.length === 0) {
+                    return null
+                  }
+
+                  const primaryReview = reviews[0]
+                  const ratingColor =
+                    ratingColors[primaryReview.textualRating?.toLowerCase()] || '#ff6b6b'
 
                   return (
-                    <Accordion key={checkIndex} sx={{ bgcolor: 'background.paper' }}>
+                    <Accordion key={checkIndex}>
                       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                        <Box display="flex" alignItems="center" gap={1} width="100%" sx={{ overflow: 'hidden' }}>
-                          {/* Rating badge */}
+                        <Box display="flex" alignItems="center" gap={1} width="100%">
                           <Chip
-                            label={review.textualRating || 'Unproven'}
+                            label={primaryReview.textualRating}
                             sx={{
                               backgroundColor: ratingColor,
                               color: 'white',
                               fontWeight: 'bold',
-                              flexShrink: 0,
                             }}
                             size="small"
                           />
-
-                          {/* Publisher */}
-                          <Typography 
-                            variant="body2" 
-                            color="text.secondary"
-                            sx={{ 
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {review.publisher?.name || 'Unknown source'}
+                          <Typography variant="body2" color="text.secondary">
+                            {primaryReview.publisher?.name}
                           </Typography>
                         </Box>
                       </AccordionSummary>
                       <AccordionDetails>
                         <Stack spacing={1}>
-                            <Typography variant="body2">
-                              <strong>Claim:</strong> "{claimText || review.title || claim}"
-                            </Typography>
+                          <Typography variant="body2">
+                            <strong>Claim:</strong> "{claim as string}"
+                          </Typography>
 
-                            {/* Optional claim date */}
-                            {review.reviewDate && (
-                              <Typography variant="body2" color="text.secondary">
-                                <strong>Date:</strong> {new Date(review.reviewDate).toLocaleDateString()}
+                          {check.text && (
+                            <Typography variant="body2" color="text.secondary">
+                              <strong>Fact-check summary:</strong> {check.text}
+                            </Typography>
+                          )}
+
+                          {check.claimant && (
+                            <Typography variant="body2" color="text.secondary">
+                              <strong>Claimant:</strong> {check.claimant}
+                            </Typography>
+                          )}
+
+                          {check.claimDate && (
+                            <Typography variant="body2" color="text.secondary">
+                              <strong>Date:</strong>{' '}
+                              {new Date(check.claimDate).toLocaleDateString()}
+                            </Typography>
+                          )}
+
+                          {reviews.map((review: any, reviewIndex: number) => (
+                            <Box key={reviewIndex}>
+                              <Typography variant="body2">
+                                <strong>Review:</strong> {review.title}{' '}
+                                ({review.textualRating})
                               </Typography>
-                            )}
-
-                            {review.title && (
-                            <Typography variant="body2">
-                              <strong>Review Title:</strong> {review.title}
-                            </Typography>
-                            )}
-                            
-                            {review.url && (
-                              <Link href={review.url} target="_blank" rel="noopener" underline="hover">
-                                Read full fact-check article →
+                              <Link
+                                href={review.url}
+                                target="_blank"
+                                rel="noopener"
+                                underline="hover"
+                              >
+                                View fact-check source #{reviewIndex + 1} →
                               </Link>
-                            )}
-
-                          </Stack>
+                            </Box>
+                          ))}
+                        </Stack>
                       </AccordionDetails>
                     </Accordion>
                   )
-              })}
-
-            </Stack>
-          </CardContent>
-        </Card>
-      ))}
+                })}
+              </Stack>
+            </CardContent>
+          </Card>
+        )
+      })}
     </Stack>
   )
-
 }
-

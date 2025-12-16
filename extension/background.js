@@ -1,6 +1,29 @@
 const BACKEND_BASE_URL = 'http://127.0.0.1:5000'
 const SESSION_KEY = 'sessionId'
 const LAST_LOGGED_KEY = 'lastLoggedUrl'
+let fullTranscript = [];
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg.type === 'TRANSCRIPT_RESET') {
+    fullTranscript = [];
+    return;
+  }
+
+  if (msg.type === 'TRANSCRIPT_UPDATE') {
+    if (Array.isArray(msg.lines)) {
+      fullTranscript.push(...msg.lines);
+    }
+    return;
+  }
+
+  if (msg.type === 'GET_TRANSCRIPT') {
+    sendResponse({
+      type: 'TRANSCRIPT_RESPONSE',
+      transcript: fullTranscript.join(' ')
+    });
+    return true; // keep channel open
+  }
+});
 
 async function ensureSessionId() {
   const stored = await chrome.storage.local.get(SESSION_KEY)
