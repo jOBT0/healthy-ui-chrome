@@ -191,20 +191,69 @@ export default function FactCheckView() {
   )
 
   if (totalChecks === 0) {
-    chrome.storage.local.remove('scoreLabel');
+    if (chrome?.storage?.local) {
+      chrome.storage.local.remove('scoreLabel');
+    }
     console.log('REMOVED. scoreLabel: ' + scoreLabel)
 
     return (
-      <Card>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            {factCheckData.title || 'Video Fact-Check'}
-          </Typography>
-          <Alert severity="info">
-            No fact-checks found for this video. The claims in this video may not have been fact-checked yet.
-          </Alert>
-        </CardContent>
-      </Card>
+      <Stack spacing={2}>
+        <Card>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>
+              {factCheckData.title || 'Video Fact-Check'}
+            </Typography>
+            {factCheckData.description_preview && (
+              <Typography variant="body2" color="text.secondary" paragraph>
+                {factCheckData.description_preview}
+              </Typography>
+            )}
+            <Alert severity="info" sx={{ mb: 2 }}>
+              No fact-checks found in the database for this video's claims.
+            </Alert>
+            <Typography variant="body2" color="text.secondary">
+              This doesn't mean the claims are true or false — it just means they haven't been formally fact-checked yet by major fact-checking organizations.
+            </Typography>
+          </CardContent>
+        </Card>
+
+        {factCheckData.claims && factCheckData.claims.length > 0 && (
+          <Card>
+            <CardContent>
+              <Typography variant="subtitle1" fontWeight="bold" gutterBottom>
+                🔍 Claims Searched ({factCheckData.claims.length})
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                These claims were extracted from the video and searched in the Google Fact Check database:
+              </Typography>
+              <Stack spacing={1}>
+                {factCheckData.claims.map((claim, idx) => (
+                  <Box 
+                    key={idx} 
+                    sx={{ 
+                      p: 1.5, 
+                      bgcolor: 'action.hover', 
+                      borderRadius: 1,
+                      borderLeft: '3px solid',
+                      borderColor: 'grey.400'
+                    }}
+                  >
+                    <Typography variant="body2">
+                      <strong>{idx + 1}.</strong> "{claim.length > 150 ? claim.substring(0, 150) + '...' : claim}"
+                    </Typography>
+                    <Chip 
+                      label="No fact-check found" 
+                      size="small" 
+                      variant="outlined"
+                      sx={{ mt: 1 }}
+                    />
+                  </Box>
+                ))}
+              </Stack>
+            </CardContent>
+          </Card>
+        )}
+      </Stack>
     )
   }
 

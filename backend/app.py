@@ -6,6 +6,7 @@ import os
 load_dotenv()
 
 from app_domain.user import store_session_id
+from services.bias_analyzer_service import analyze_bias as analyze_bias_content, result_to_dict
 from app_domain.video_log import (
     create_video_log_entry,
     list_video_logs,
@@ -294,6 +295,43 @@ def get_video_count(session_id: str):
         return jsonify({"error": "Failed to retrieve count", "details": str(exc)}), 500
 
     return jsonify({"session_id": session_id, "count": count})
+
+
+@app.post("/api/bias-analyzer")
+def api_bias_analyzer():
+    """
+    Analyze text content for political bias and sensitive topics.
+    
+    Body: { "text": "content to analyze" }
+    
+    Returns:
+    {
+        "politicalLeaning": "left" | "right" | "neutral",
+        "intensity": "mild" | "strong" | "extreme",
+        "explanation": "...",
+        "sensitiveTopics": ["Depression / Mental Health", ...],
+        "suggestion": {
+            "title": "...",
+            "url": "...",
+            "description": "...",
+            "leaning": "left" | "right" | "neutral"
+        } | null
+    }
+    """
+    payload = request.get_json(silent=True) or {}
+    text = payload.get("text")
+
+    if not isinstance(text, str) or not text.strip():
+        return jsonify({"error": "text is required and must be a non-empty string"}), 400
+
+    try:
+        result = analyze_bias_content(text)
+        return jsonify(result_to_dict(result))
+    except Exception as exc:
+        return jsonify(
+            {"error": "Failed to analyze content", "details": str(exc)}
+        ), 500
+
 
 if __name__ == "__main__":
     # IMPORTANT: keep this process running in this terminal

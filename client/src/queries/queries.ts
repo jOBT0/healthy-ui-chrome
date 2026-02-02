@@ -2,7 +2,9 @@ import axios from 'axios'
 import {
   AccountRespDTO,
   VideoCountResponse,
-  VideoHistoryResponse
+  VideoHistoryResponse,
+  BiasAnalysisResult,
+  BiasAnalysisRequest
 } from 'queries/types'
 
 const api_path = (() => {
@@ -95,6 +97,16 @@ export async function fetchFactCheck(
   const { data } = await axios.get<FactCheckResponse>(
     `${api_path}/youtube/factcheck`,
     { params }
+  )
+  return data
+}
+
+export async function analyzeBias(
+  request: BiasAnalysisRequest
+): Promise<BiasAnalysisResult> {
+  const { data } = await axios.post<BiasAnalysisResult>(
+    `${api_path}/bias-analyzer`,
+    request
   )
   return data
 }

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy UI Backend API Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .endpoint-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .endpoint-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .endpoint-url {
+            font-family: 'Monaco', 'Courier New', monospace;
+            background: #2d3748;
+            color: #68d391;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            word-break: break-all;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+        .quick-test-btn {
+            background: #48bb78;
+            margin: 5px;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        .quick-test-btn:hover {
+            background: #38a169;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 20px;
+            background: #1a202c;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 500px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .status.success {
+            background: #48bb78;
+            color: white;
+        }
+        .status.error {
+            background: #f56565;
+            color: white;
+        }
+        .status.info {
+            background: #4299e1;
+            color: white;
+        }
+        .performance {
+            margin-top: 10px;
+            padding: 10px;
+            background: #2d3748;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .performance-item {
+            margin: 5px 0;
+        }
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Healthy UI Backend API Tester</h1>
+        <p class="subtitle">Test your backend endpoints directly from the browser</p>
+
+        <!-- Health Check -->
+        <div class="endpoint-section">
+            <div class="endpoint-title">1. Health Check</div>
+            <div class="endpoint-url">GET /healthz</div>
+            <button class="quick-test-btn" onclick="testHealth()">Test Health</button>
+            <div id="health-results"></div>
+        </div>
+
+        <!-- API Index -->
+        <div class="endpoint-section">
+            <div class="endpoint-title">2. API Index</div>
+            <div class="endpoint-url">GET /</div>
+            <button class="quick-test-btn" onclick="testIndex()">Get All Endpoints</button>
+            <div id="index-results"></div>
+        </div>
+
+        <!-- YouTube Fact-Check -->
+        <div class="endpoint-section">
+            <div class="endpoint-title">3. YouTube Fact-Check (Main Feature)</div>
+            <div class="endpoint-url">GET /api/youtube/factcheck?video_id=&lt;video_id&gt;</div>
+            <div class="form-group">
+                <label for="video-id">YouTube Video ID or URL:</label>
+                <input type="text" id="video-id" placeholder="dQw4w9WgXcQ or https://www.youtube.com/watch?v=dQw4w9WgXcQ" value="dQw4w9WgXcQ">
+            </div>
+            <button onclick="testFactCheck()">Test Fact-Check</button>
+            <div style="margin-top: 10px;">
+                <button class="quick-test-btn" onclick="testFactCheck('dQw4w9WgXcQ')">Test: Rick Roll</button>
+                <button class="quick-test-btn" onclick="testFactCheck('jNQXAC9IVRw')">Test: Me at the zoo</button>
+            </div>
+            <div id="factcheck-results"></div>
+        </div>
+
+        <!-- Generic Fact-Check -->
+        <div class="endpoint-section">
+            <div class="endpoint-title">4. Generic Fact-Check</div>
+            <div class="endpoint-url">GET /api/factcheck?queries=&lt;query1,query2&gt;</div>
+            <div class="form-group">
+                <label for="factcheck-queries">Queries (comma-separated):</label>
+                <input type="text" id="factcheck-queries" placeholder="global warming, climate change" value="global warming">
+            </div>
+            <button onclick="testGenericFactCheck()">Test Generic Fact-Check</button>
+            <div id="generic-factcheck-results"></div>
+        </div>
+
+        <!-- YouTube Details -->
+        <div class="endpoint-section">
+            <div class="endpoint-title">5. YouTube Video Details</div>
+            <div class="endpoint-url">GET /api/youtube?ids=&lt;id1,id2&gt;</div>
+            <div class="form-group">
+                <label for="youtube-ids">Video IDs (comma-separated):</label>
+                <input type="text" id="youtube-ids" placeholder="dQw4w9WgXcQ" value="dQw4w9WgXcQ">
+            </div>
+            <button onclick="testYouTube()">Test YouTube Details</button>
+            <div id="youtube-results"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:5000';
+
+        async function makeRequest(endpoint, displayElementId) {
+            const startTime = performance.now();
+            const resultsDiv = document.getElementById(displayElementId);
+            resultsDiv.innerHTML = '<div class="loading"></div> Loading...';
+
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`);
+                const endTime = performance.now();
+                const duration = (endTime - startTime).toFixed(2);
+
+                let data;
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    data = await response.json();
+                } else {
+                    data = await response.text();
+                }
+
+                const statusClass = response.ok ? 'success' : 'error';
+                const statusText = response.ok ? `✓ ${response.status} OK` : `✗ ${response.status} Error`;
+
+                resultsDiv.innerHTML = `
+                    <div class="status ${statusClass}">${statusText}</div>
+                    <div class="performance">
+                        <div class="performance-item"><strong>Response Time:</strong> ${duration}ms</div>
+                        <div class="performance-item"><strong>Status Code:</strong> ${response.status}</div>
+                        <div class="performance-item"><strong>Content-Type:</strong> ${contentType || 'text/plain'}</div>
+                    </div>
+                    <div class="results">${JSON.stringify(data, null, 2)}</div>
+                `;
+            } catch (error) {
+                const endTime = performance.now();
+                const duration = (endTime - startTime).toFixed(2);
+                resultsDiv.innerHTML = `
+                    <div class="status error">✗ Network Error</div>
+                    <div class="performance">
+                        <div class="performance-item"><strong>Response Time:</strong> ${duration}ms (failed)</div>
+                    </div>
+                    <div class="results">Error: ${error.message}\n\nMake sure the backend is running on http://127.0.0.1:5000</div>
+                `;
+            }
+        }
+
+        function testHealth() {
+            makeRequest('/healthz', 'health-results');
+        }
+
+        function testIndex() {
+            makeRequest('/', 'index-results');
+        }
+
+        function testFactCheck(videoId = null) {
+            const input = document.getElementById('video-id');
+            const videoIdOrUrl = videoId || input.value.trim();
+            if (!videoIdOrUrl) {
+                alert('Please enter a video ID or URL');
+                return;
+            }
+            const param = videoIdOrUrl.startsWith('http') ? 'url' : 'video_id';
+            makeRequest(`/api/youtube/factcheck?${param}=${encodeURIComponent(videoIdOrUrl)}`, 'factcheck-results');
+        }
+
+        function testGenericFactCheck() {
+            const queries = document.getElementById('factcheck-queries').value.trim();
+            if (!queries) {
+                alert('Please enter at least one query');
+                return;
+            }
+            makeRequest(`/api/factcheck?queries=${encodeURIComponent(queries)}`, 'generic-factcheck-results');
+        }
+
+        function testYouTube() {
+            const ids = document.getElementById('youtube-ids').value.trim();
+            if (!ids) {
+                alert('Please enter at least one video ID');
+                return;
+            }
+            makeRequest(`/api/youtube?ids=${encodeURIComponent(ids)}`, 'youtube-results');
+        }
+
+        // Auto-test health on load
+        window.addEventListener('load', () => {
+            testHealth();
+        });
+    </script>
+</body>
+</html>
+
+

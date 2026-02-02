@@ -13,6 +13,7 @@ import Layout from 'layouts/DashboardLayout'
 import OverviewPage from 'pages/overview'
 import HistoryPage from 'pages/history'
 import FactCheckPage from 'pages/factcheck'
+import BiasAnalyzerPage from 'pages/bias-analyzer'
 import NotFoundPage from 'pages/not-found'
 import ErrorPage from 'pages/error'
 import theme from './theme'
@@ -88,6 +89,10 @@ const routes = [
           {
             path: 'factcheck',
             Component: FactCheckPage,
+          },
+          {
+            path: 'bias-analyzer',
+            Component: BiasAnalyzerPage,
           },
           {
             path: '*',
