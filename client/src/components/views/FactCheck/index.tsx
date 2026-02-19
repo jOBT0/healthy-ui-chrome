@@ -14,6 +14,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import Link from '@mui/material/Link'
 import Alert from '@mui/material/Alert'
 import { useFactCheck } from 'queries/queriesHooks'
+import type { FactCheckResponse } from 'queries/queries'
 
 const isExtensionBuild = import.meta.env.MODE === 'extension'
 
@@ -116,6 +117,10 @@ export default function FactCheckView() {
   const [videoIdOrUrl, setVideoIdOrUrl] = useState<string | undefined>(undefined)
   const [loadingVideo, setLoadingVideo] = useState(true)
 
+  // In extension mode we read cached data produced by the background worker.
+  const [cachedData, setCachedData] = useState<FactCheckResponse | null>(null)
+  const [cachedLoading, setCachedLoading] = useState(isExtensionBuild)
+
   let scoreLabel: string | null = null
   let scoreColor: 'success' | 'warning' | 'error' = null
 
@@ -129,14 +134,40 @@ export default function FactCheckView() {
       setVideoIdOrUrl(video || undefined)
       setLoadingVideo(false)
     })
+
+    // Try to load cached fact-check data from the background worker.
+    chrome.storage.local.get(
+      ['factCheckData', 'factCheckVideoId', 'scoreLabel'],
+      (stored) => {
+        if (stored.factCheckData) {
+          setCachedData(stored.factCheckData as FactCheckResponse)
+        }
+        setCachedLoading(false)
+      }
+    )
+
+    // Listen for live updates from the background worker (e.g. if the
+    // fact-check finishes while the popup is already open).
+    const onStorageChange = (changes: { [key: string]: chrome.storage.StorageChange }, area: string) => {
+      if (area === 'local' && changes.factCheckData?.newValue) {
+        setCachedData(changes.factCheckData.newValue as FactCheckResponse)
+      }
+    }
+    chrome.storage.onChanged.addListener(onStorageChange)
+    return () => chrome.storage.onChanged.removeListener(onStorageChange)
   }, [])
 
+  // In non-extension mode (dev server), fall back to calling the API directly.
   const {
-    data: factCheckData,
-    isLoading,
+    data: apiData,
+    isLoading: apiLoading,
     error,
     refetch
-  } = useFactCheck(videoIdOrUrl)
+  } = useFactCheck(isExtensionBuild ? undefined : videoIdOrUrl)
+
+  // Use cached data in extension mode, API data otherwise.
+  const factCheckData = isExtensionBuild ? cachedData : apiData
+  const isLoading = isExtensionBuild ? cachedLoading : apiLoading
 
   if (loadingVideo) {
     return (
@@ -146,7 +177,7 @@ export default function FactCheckView() {
     )
   }
 
-  if (!videoIdOrUrl) {
+  if (!isExtensionBuild && !videoIdOrUrl) {
     return (
       <Alert severity="info">
         Please navigate to a YouTube video page to see fact-check results.
@@ -165,7 +196,7 @@ export default function FactCheckView() {
     )
   }
 
-  if (error) {
+  if (error && !isExtensionBuild) {
     return (
       <Alert severity="error" action={
         <Button size="small" onClick={() => refetch()}>
@@ -180,21 +211,20 @@ export default function FactCheckView() {
   if (!factCheckData) {
     return (
       <Alert severity="info">
-        No fact-check data available.
+        {isExtensionBuild
+          ? 'Navigate to a YouTube video — the fact-check will run automatically in the background.'
+          : 'No fact-check data available.'}
       </Alert>
     )
   }
 
-  const totalChecks = Object.values(factCheckData.fact_checks || {}).reduce(
+  const totalChecks = Object.values(factCheckData.fact_checks || {}).reduce<number>(
     (sum, checks) => sum + (Array.isArray(checks) ? checks.length : 0),
     0
   )
 
   if (totalChecks === 0) {
-    if (chrome?.storage?.local) {
-      chrome.storage.local.remove('scoreLabel');
-    }
-    console.log('REMOVED. scoreLabel: ' + scoreLabel)
+    // scoreLabel is managed by the background worker — no need to write it here.
 
     return (
       <Stack spacing={2}>
@@ -228,11 +258,11 @@ export default function FactCheckView() {
               </Typography>
               <Stack spacing={1}>
                 {factCheckData.claims.map((claim, idx) => (
-                  <Box 
-                    key={idx} 
-                    sx={{ 
-                      p: 1.5, 
-                      bgcolor: 'action.hover', 
+                  <Box
+                    key={idx}
+                    sx={{
+                      p: 1.5,
+                      bgcolor: 'action.hover',
                       borderRadius: 1,
                       borderLeft: '3px solid',
                       borderColor: 'grey.400'
@@ -241,9 +271,9 @@ export default function FactCheckView() {
                     <Typography variant="body2">
                       <strong>{idx + 1}.</strong> "{claim.length > 150 ? claim.substring(0, 150) + '...' : claim}"
                     </Typography>
-                    <Chip 
-                      label="No fact-check found" 
-                      size="small" 
+                    <Chip
+                      label="No fact-check found"
+                      size="small"
                       variant="outlined"
                       sx={{ mt: 1 }}
                     />
@@ -259,7 +289,7 @@ export default function FactCheckView() {
 
   const claimsWithChecks = Object.entries(factCheckData.fact_checks || {}).filter(
     ([_, checks]) => Array.isArray(checks) && checks.length > 0
-  )
+  ) as [string, FactCheckResponse['fact_checks'][string]][]
 
   const videoScore = computeVideoScore(factCheckData) // 0–1 or null
 
@@ -275,8 +305,8 @@ export default function FactCheckView() {
       scoreColor = 'warning'
     }
   }
-  console.log('SET scoreLabel: ' + scoreLabel)
-  chrome.storage.local.set({ scoreLabel }) // needed for flag icon UI
+  // scoreLabel is managed by the background worker — no need to write it here.
+
 
   return (
     <Stack spacing={2}>
@@ -311,8 +341,8 @@ export default function FactCheckView() {
                     scoreColor === 'success'
                       ? 'success.main'
                       : scoreColor === 'error'
-                      ? 'error.main'
-                      : 'warning.main',
+                        ? 'error.main'
+                        : 'warning.main',
                 }}
               />
             </Box>

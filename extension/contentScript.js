@@ -118,7 +118,9 @@ function dispatchVideoIfChanged(trigger) {
 
 function handleNavigationEvent(eventName) {
   dispatchVideoIfChanged(eventName);
-  injectFlag();
+  // Remove any stale flag from the previous video; the background worker
+  // will update scoreLabel once the new fact-check completes.
+  removeFlag();
 }
 
 function instrumentHistoryMethod(method) {
@@ -175,21 +177,52 @@ function getVideoTitle() {
   });
 }
 
+function removeFlag() {
+  const existing = document.querySelector('.flag-icon');
+  if (existing) existing.remove();
+}
+
 async function injectFlag() {
-  chrome.storage.local.get(['scoreLabel'], async ({scoreLabel}) => {
+  chrome.storage.local.get(['scoreLabel'], async ({ scoreLabel }) => {
     console.log('GOT scoreLabel: ' + scoreLabel)
     if (!scoreLabel) return; // No icon if no claims
 
     const titleElement = await getVideoTitle();
-    if (titleElement.querySelector('.flag-icon')) return; // Avoid double injection
+    // Remove any existing flag before injecting a fresh one.
+    removeFlag();
 
     const flagElement = document.createElement('span');
     flagElement.className = 'flag-icon';
     flagElement.style.marginLeft = '8px';
     flagElement.style.cursor = 'pointer';
-    flagElement.textContent = 
-      scoreLabel === 'Mostly reliable' ? '✅' : '🚩'; // TODO: change to mui/material icon
+    flagElement.style.display = 'inline-flex';
+    flagElement.style.alignItems = 'center';
+    flagElement.style.gap = '4px';
+    flagElement.style.padding = '2px 8px';
+    flagElement.style.borderRadius = '12px';
+    flagElement.style.fontSize = '12px';
+    flagElement.style.fontWeight = '600';
+    flagElement.style.verticalAlign = 'middle';
 
+    let emoji, label;
+    if (scoreLabel === 'Mostly reliable') {
+      emoji = '✅';
+      label = 'Video appears reliable';
+      flagElement.style.backgroundColor = 'rgba(46, 125, 50, 0.12)';
+      flagElement.style.color = '#2e7d32';
+    } else if (scoreLabel === 'Potentially misleading') {
+      emoji = '🚩';
+      label = 'Potentially misleading — watch with caution';
+      flagElement.style.backgroundColor = 'rgba(211, 47, 47, 0.12)';
+      flagElement.style.color = '#d32f2f';
+    } else {
+      emoji = '⚠️';
+      label = 'Mixed reliability — verify claims';
+      flagElement.style.backgroundColor = 'rgba(237, 108, 2, 0.12)';
+      flagElement.style.color = '#ed6c02';
+    }
+
+    flagElement.textContent = `${emoji} ${label}`;
     titleElement.appendChild(flagElement);
   });
 }
@@ -205,6 +238,14 @@ function initialize() {
   chrome.runtime.onMessage.addListener(handleRuntimeMessage)
   dispatchVideoIfChanged('initial')
   injectFlag()
+
+  // Reactively update the flag icon when the background worker
+  // finishes computing the fact-check score.
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.scoreLabel) {
+      injectFlag()
+    }
+  })
 }
 
 initialize()
