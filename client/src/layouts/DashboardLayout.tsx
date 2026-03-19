@@ -22,7 +22,7 @@ function CustomActions() {
 }
 
 export default function Layout() {
-  const { session, loading } = useSession()
+  const { loading } = useSession()
 
   if (loading) {
     return (

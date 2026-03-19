@@ -8,7 +8,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import Link from '@mui/material/Link'
 
 import { useVideoHistory } from 'queries/queriesHooks'
-import useAsyncRender from 'hooks/useAsyncRender'
+import renderAsync from 'hooks/useAsyncRender'
 import { getStoredSessionId } from 'utils/extensionSession'
 import { VideoLogEntry, VideoHistoryResponse } from 'queries/types'
 
@@ -164,7 +164,7 @@ export default function HistoryView() {
       youtube_urls: []
     }
 
-  return useAsyncRender(
+  return renderAsync(
     isLoading,
     error,
     historyData,

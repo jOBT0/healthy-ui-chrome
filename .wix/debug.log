@@ -1,0 +1,10 @@
+----- CLI crash report at 2026-03-04T03:24:17.416Z
+Error Trace
+FailedToIdentifyProgramFlow: FailedToIdentifyProgramFlow
+    at _Command.<anonymous> (C:\Users\jonat\AppData\Roaming\npm\node_modules\@wix\cli\src\program.ts:75:15)
+    at _Command.emit (node:events:508:28)
+    at _Command._parseCommand (C:\Users\jonat\AppData\Roaming\npm\node_modules\node_modules\commander\lib\command.js:1607:14)
+    at _Command.parseAsync (C:\Users\jonat\AppData\Roaming\npm\node_modules\node_modules\commander\lib\command.js:1104:16)
+    at <anonymous> (C:\Users\jonat\AppData\Roaming\npm\node_modules\@wix\cli\src\index.tsx:98:39)
+Error Info
+{}

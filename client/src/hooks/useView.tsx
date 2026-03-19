@@ -1,5 +1,3 @@
-import * as React from 'react'
-
 export enum ViewKey {
   OVERVIEW = 'overview',
   ACCOUNT_HISTORY = 'account_history',

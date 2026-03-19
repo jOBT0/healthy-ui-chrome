@@ -288,7 +288,7 @@ export default function FactCheckView() {
   }
 
   const claimsWithChecks = Object.entries(factCheckData.fact_checks || {}).filter(
-    ([_, checks]) => Array.isArray(checks) && checks.length > 0
+    ([, checks]) => Array.isArray(checks) && checks.length > 0
   ) as [string, FactCheckResponse['fact_checks'][string]][]
 
   const videoScore = computeVideoScore(factCheckData) // 0–1 or null

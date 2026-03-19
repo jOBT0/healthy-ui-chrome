@@ -239,7 +239,7 @@ export default function BiasAnalyzerPage() {
           setError('Could not extract transcript from this video.')
         }
       }
-    } catch (err) {
+    } catch {
       setError('Could not access the YouTube page. Make sure you are on a YouTube video.')
     } finally {
       setIsLoadingTranscript(false)
